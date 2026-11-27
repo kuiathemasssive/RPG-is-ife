@@ -1,0 +1,2956 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aetheris VTT — Fichas & Mesas Minimalistas</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & TEMAS (CLARO / ESCURO MINIMALISTA)
+       ========================================================================== */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-full: 9999px;
+
+      --transition: 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f7f7f8;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f0f1f4;
+      --bg-hover: #e7e9ee;
+      --border: #e2e4e9;
+      --border-strong: #cbd0d8;
+
+      --text-primary: #111318;
+      --text-secondary: #525866;
+      --text-muted: #868c98;
+
+      --accent: #18181b;
+      --accent-fg: #ffffff;
+      --accent-soft: rgba(24, 24, 27, 0.07);
+
+      --hope: #0284c7;
+      --hope-soft: rgba(2, 132, 199, 0.12);
+      --distortion: #d97706;
+      --distortion-soft: rgba(217, 119, 6, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0c0d10;
+      --bg-surface: #14161b;
+      --bg-subtle: #1c1f26;
+      --bg-hover: #252932;
+      --border: #252830;
+      --border-strong: #363b47;
+
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+
+      --accent: #f3f4f6;
+      --accent-fg: #0c0d10;
+      --accent-soft: rgba(243, 244, 246, 0.08);
+
+      --hope: #38bdf8;
+      --hope-soft: rgba(56, 189, 248, 0.14);
+      --distortion: #fbbf24;
+      --distortion-soft: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.14);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: all var(--transition);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    input, select, textarea {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.75rem;
+      width: 100%;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--text-secondary);
+      background: var(--bg-surface);
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 0.3rem;
+    }
+
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+    .muted { color: var(--text-secondary); }
+    .small { font-size: 0.8rem; }
+    .xs { font-size: 0.72rem; }
+
+    /* ==========================================================================
+       3. COMPONENTES REUTILIZÁVEIS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.52rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.88;
+      background: var(--accent);
+    }
+
+    .btn-hope {
+      background: var(--hope-soft);
+      color: var(--hope);
+      border-color: transparent;
+    }
+
+    .btn-hope:hover:not(:disabled) {
+      border-color: var(--hope);
+    }
+
+    .btn-distortion {
+      background: var(--distortion-soft);
+      color: var(--distortion);
+      border-color: transparent;
+    }
+
+    .btn-distortion:hover:not(:disabled) {
+      border-color: var(--distortion);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: transparent;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      border-color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 0.32rem 0.6rem;
+      font-size: 0.78rem;
+    }
+
+    .btn-icon {
+      padding: 0.45rem;
+      width: 34px;
+      height: 34px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.16rem 0.55rem;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .badge-hope { background: var(--hope-soft); color: var(--hope); border-color: transparent; }
+    .badge-distortion { background: var(--distortion-soft); color: var(--distortion); border-color: transparent; }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+    .badge-success { background: var(--success-soft); color: var(--success); border-color: transparent; }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      object-fit: cover;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .avatar-lg { width: 56px; height: 56px; font-size: 1.15rem; }
+    .avatar-sm { width: 26px; height: 26px; font-size: 0.7rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-1 { gap: 0.35rem; }
+    .gap-2 { gap: 0.65rem; }
+    .gap-3 { gap: 1rem; }
+    .wrap { flex-wrap: wrap; }
+
+    /* ==========================================================================
+       4. TELA DE AUTENTICAÇÃO
+       ========================================================================== */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 1.25rem;
+    }
+
+    .auth-tab {
+      padding: 0.45rem;
+      border-radius: 4px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .auth-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       5. LAYOUT PRINCIPAL & CABEÇALHO
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.25rem;
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 0.35rem;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+    }
+
+    .nav-pill {
+      padding: 0.38rem 0.85rem;
+      border-radius: 4px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .nav-pill.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 1.35rem 1.25rem 4rem;
+    }
+
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+    }
+
+    /* ==========================================================================
+       6. FICHA DE PERSONAGEM (MODO JOGO & EDIÇÃO)
+       ========================================================================== */
+    .sheet-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .attr-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      user-select: none;
+    }
+
+    .attr-card:hover {
+      border-color: var(--text-secondary);
+      background: var(--bg-hover);
+      transform: translateY(-1px);
+    }
+
+    .attr-die {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0.2rem 0;
+    }
+
+    .stepper-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .stepper-btn {
+      min-width: 32px;
+      height: 30px;
+      padding: 0 0.45rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .stepper-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .track-boxes {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .track-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .track-box.checked {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .track-box.checked-hope {
+      background: var(--hope);
+      border-color: var(--hope);
+      color: #fff;
+    }
+
+    .track-box.skull {
+      border-style: dashed;
+      border-color: var(--distortion);
+      color: var(--distortion);
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.55rem 0.7rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    /* ==========================================================================
+       7. MESAS & HISTÓRICO DE ROLAGENS
+       ========================================================================== */
+    .table-workspace {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .roll-feed {
+      max-height: 540px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      padding-right: 0.2rem;
+    }
+
+    .roll-entry {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      font-size: 0.84rem;
+    }
+
+    .roll-entry.secret {
+      border-style: dashed;
+      border-color: var(--distortion);
+    }
+
+    .die-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+
+    .die-pill.hope {
+      border-color: var(--hope);
+      color: var(--hope);
+      background: var(--hope-soft);
+    }
+
+    .die-pill.distortion {
+      border-color: var(--distortion);
+      color: var(--distortion);
+      background: var(--distortion-soft);
+    }
+
+    /* ==========================================================================
+       8. MODAIS & TOASTS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.35rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-lg { max-width: 860px; }
+
+    .toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 340px;
+    }
+
+    .toast {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent);
+      padding: 0.7rem 0.95rem;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-md);
+      font-size: 0.84rem;
+      animation: slideIn 180ms ease-out;
+    }
+
+    .toast.hope { border-left-color: var(--hope); }
+    .toast.distortion { border-left-color: var(--distortion); }
+    .toast.danger { border-left-color: var(--danger); }
+    .toast.success { border-left-color: var(--success); }
+
+    @keyframes slideIn {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ==========================================================================
+       9. RESPONSIVIDADE
+       ========================================================================== */
+    @media (max-width: 920px) {
+      .sheet-layout, .table-workspace {
+        grid-template-columns: 1fr;
+      }
+      .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 540px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .topbar-inner {
+        flex-wrap: wrap;
+      }
+      .hide-mobile {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       TELA DE AUTENTICAÇÃO
+       ======================================================================== -->
+  <div id="auth-screen" class="auth-wrapper">
+    <div class="auth-box card">
+      <div style="margin-bottom: 1.25rem;">
+        <div class="flex items-center justify-between">
+          <h1 style="font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em;">Aetheris VTT</h1>
+          <button type="button" class="btn btn-sm" onclick="UI.toggleTheme()" title="Alternar Tema">Tema</button>
+        </div>
+        <p class="muted small" style="margin-top: 0.25rem;">Fichas rápidas, evolução e mesas em tempo real.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tab-login" class="auth-tab active" onclick="AuthUI.switchMode('login')">Entrar</button>
+        <button type="button" id="tab-register" class="auth-tab" onclick="AuthUI.switchMode('register')">Criar Conta</button>
+      </div>
+
+      <form id="auth-form" onsubmit="AuthUI.handleSubmit(event)">
+        <div style="margin-bottom: 0.85rem;">
+          <label for="auth-username">Nome de Usuário</label>
+          <input id="auth-username" type="text" placeholder="ex.: mestre_kael" required minlength="2" autocomplete="username" />
+        </div>
+
+        <div style="margin-bottom: 0.85rem;">
+          <label for="auth-password">Senha</label>
+          <input id="auth-password" type="password" placeholder="••••••" required minlength="3" autocomplete="current-password" />
+        </div>
+
+        <div id="register-extra" class="hidden" style="margin-bottom: 0.95rem;">
+          <label for="auth-avatar">Foto de Perfil (opcional)</label>
+          <input id="auth-avatar" type="file" accept="image/*" />
+          <p class="xs muted" style="margin-top: 0.25rem;">A imagem é otimizada automaticamente. Se vazio, usa avatar minimalista.</p>
+        </div>
+
+        <p id="auth-error" class="small hidden" style="color: var(--danger); margin-bottom: 0.75rem;"></p>
+
+        <button type="submit" id="auth-submit-btn" class="btn btn-primary" style="width: 100%;">Entrar na Sessão</button>
+      </form>
+
+      <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border); text-align: center;">
+        <button type="button" class="btn btn-sm" style="width: 100%;" onclick="AuthUI.createQuickDemo()">
+          Entrar com Conta Demo Pronta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       APLICAÇÃO PRINCIPAL
+       ======================================================================== -->
+  <div id="app-shell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="flex items-center gap-2">
+          <strong style="font-size: 1rem; letter-spacing: -0.02em;">Aetheris</strong>
+          <nav class="nav-pills">
+            <button type="button" id="nav-sheets" class="nav-pill active" onclick="App.navigate('sheets')">Fichas</button>
+            <button type="button" id="nav-tables" class="nav-pill" onclick="App.navigate('tables')">Mesas</button>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="active-table-indicator" class="badge badge-hope hidden hide-mobile" style="cursor:pointer;" onclick="App.navigate('tables')"></span>
+          <button type="button" class="btn btn-sm" onclick="Backup.exportAll()" title="Exportar Backup JSON">Backup</button>
+          <label class="btn btn-sm" style="margin:0; cursor:pointer;" title="Restaurar Backup JSON">
+            Restaurar
+            <input type="file" accept=".json" class="hidden" onchange="Backup.importAll(event)" />
+          </label>
+          <button type="button" class="btn btn-sm" onclick="UI.toggleTheme()" title="Tema Claro/Escuro">Tema</button>
+          <button type="button" class="btn btn-sm" onclick="ProfileModal.open()" style="padding: 0.25rem 0.6rem;">
+            <span id="header-avatar" class="avatar avatar-sm"></span>
+            <span id="header-username" cl<!--  -->ass="hide-mobile"></span>
+          </button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="AuthUI.logout()">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- VIEW: FICHAS -->
+      <section id="view-sheets">
+        <div id="sheets-list-container"></div>
+        <div id="sheet-detail-container" class="hidden"></div>
+      </section>
+
+      <!-- VIEW: MESAS -->
+      <section id="view-tables" class="hidden">
+        <div id="tables-list-container"></div>
+        <div id="table-detail-container" class="hidden"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       MODAIS DINÂMICOS & TOASTS
+       ======================================================================== -->
+  <div id="modal-root" class="modal-backdrop hidden" onclick="if(event.target===this) Modal.close()">
+    <div id="modal-box" class="modal"></div>
+  </div>
+
+  <div id="toast-root" class="toast-container"></div>
+
+  <!-- ========================================================================
+       SDKs DO FIREBASE (CLOUD FIRESTORE)
+       ======================================================================== -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    /* ==========================================================================
+       1. DADOS DE REFERÊNCIA DO SISTEMA (GUIA DE PLAYTEST)
+       ========================================================================== */
+    const SYSTEM_PRESETS = {
+      diceSteps: ["d4", "d6", "d8", "d10", "d12", "d20"],
+      attributes: [
+        { key: "fisico", label: "Físico", desc: "Atletismo, corpo a corpo, impacto" },
+        { key: "arcanum", label: "Arcanum", desc: "Canalização e conhecimento arcano" },
+        { key: "emocional", label: "Emocional", desc: "Determinação, resistência psíquica" },
+        { key: "carisma", label: "Carisma", desc: "Presença, liderança, persuasão" }
+      ],
+      classes: [
+        { name: "Cavaleiro", attr: "fisico", hitDie: 12, nm: "Código de Combate" },
+        { name: "Bruxo", attr: "emocional", hitDie: 8, nm: "Preço de Sangue" },
+        { name: "Sobrevivente", attr: "fisico", hitDie: 6, nm: "Tenacidade Aprimorada" },
+        { name: "Feiticeiro", attr: "arcanum", hitDie: 6, nm: "Erupção Involuntária" },
+        { name: "Alquimista", attr: "arcanum", hitDie: 4, nm: "Síntese Fundamental" },
+        { name: "Mago", attr: "arcanum", hitDie: 4, nm: "Sobrecarga Lógica" },
+        { name: "Carismático", attr: "carisma", hitDie: 4, nm: "Presença Inquestionável" }
+      ],
+      races: [
+        { name: "Humano", subrace: "Versátil", nm: "Precavido ou Psicótico" },
+        { name: "Goblin", subrace: "Subterrâneo/Árido", nm: "Caçador de Recursos" },
+        { name: "Goblin", subrace: "Das Planícies", nm: "Imperturbável" },
+        { name: "Nelox", subrace: "Bestial", nm: "Profano / Força Brutal" },
+        { name: "Nelox", subrace: "Intelectual", nm: "Profano / Superioridade Cognitiva" },
+        { name: "Nelox", subrace: "Anômalo", nm: "Profanador / Retaliação Caótica" },
+        { name: "Lizard", subrace: "Aquática", nm: "Escamas Úmidas" },
+        { name: "Lizard", subrace: "Ígnea", nm: "Oleoso" },
+        { name: "Lizard", subrace: "Aérea", nm: "Destreza Aérea" }
+      ],
+      armors: [
+        { name: "Sem Armadura", category: "Nenhuma", rd: 0, movePen: 0, maxDurability: 0 },
+        { name: "Armadura Leve", category: "Leve", rd: 1, movePen: 0, maxDurability: 1 },
+        { name: "Armadura Média", category: "Média", rd: 5, movePen: -2, maxDurability: 5 },
+        { name: "Armadura de Guerrilha", category: "Guerrilha", rd: 10, movePen: -4, maxDurability: 10 }
+      ],
+      distortionsTable: [
+        { roll: 1, type: "Adaptativa", effect: "Concede um conjunto equivalente de vantagens e desvantagens físicas/mecânicas." },
+        { roll: 2, type: "Arcânica", effect: "Altera os processos cognitivos e de canalização mágica (efeito benéfico ou restritivo)." },
+        { roll: 3, type: "Corpórea", effect: "Modifica a fisiologia do personagem para adaptação ambiental ou combate." },
+        { roll: 4, type: "Caveira", effect: "Mutação severa e destrutiva que impõe penalidades contínuas e imprevisíveis." }
+      ],
+      arcaneBurdensTable: [
+        { roll: 1, name: "Magitrava", effect: "Impedido de conjurar magias por 1d4 rodadas." },
+        { roll: 2, name: "Mágica Pavorosa", effect: "Alcance e dados de dano caem pela metade até o fim da cena." },
+        { roll: 3, name: "Rebote Arcano", effect: "Causa dano direto igual a 1 dado do atributo Arcanum (ignora armadura)." },
+        { roll: 4, name: "Sifão de Esperança", effect: "Todos os aliados perdem 1 Ponto de Esperança e o Mestre ganha 1 Ponto de Distorção." },
+        { roll: 5, name: "Fenda de Distorção", effect: "Espaço rasga num raio de 3m: terreno difícil e Desvantagem em testes físicos." },
+        { roll: 6, name: "Sobrecarga Cognitiva", effect: "Avança 2 caixas na Barra de Psicológico e sofre -2 em testes mentais e de Arcanum até descansar." },
+        { roll: 7, name: "Vulnerabilidade Efêmera", effect: "Sofre Desvantagem em todos os testes de Defesa Ativa até o próximo turno de Foco." },
+        { roll: 8, name: "Surto Caótico", effect: "Magia dispara em alvo aleatório (aliado ou inimigo) com efeito máximo e o Foco vira." }
+      ]
+    };
+
+    /* ==========================================================================
+       2. CAMADA DE PERSISTÊNCIA (FIREBASE FIRESTORE EM TEMPO REAL)
+       ========================================================================== */
+    // Cole aqui as credenciais do seu projeto Firebase:
+    const firebaseConfig = {
+  apiKey: "AIzaSyAJxHNdX8aDb09kmhAwZP63Ajr8dB-0gn8",
+  authDomain: "rpgzinho-aaaca.firebaseapp.com",
+  projectId: "rpgzinho-aaaca",
+  storageBucket: "rpgzinho-aaaca.firebasestorage.app",
+  messagingSenderId: "1076750484684",
+  appId: "1:1076750484684:web:10a7ae81084126fa7e6e69"
+};
+    firebase.initializeApp(firebaseConfig);
+    const dbFirestore = firebase.firestore();
+
+    const DB = {
+      async init() {
+        const stores = ["usuarios", "fichas", "mesas", "membrosDeMesa", "rolagens"];
+        let refreshTimer = null;
+
+        stores.forEach((storeName) => {
+          let isFirstSnapshot = true;
+
+          dbFirestore.collection(storeName).onSnapshot((snapshot) => {
+            if (isFirstSnapshot) {
+              isFirstSnapshot = false;
+              return;
+            }
+
+            if (snapshot.docChanges().length > 0 && typeof App !== "undefined" && App.currentUser) {
+              clearTimeout(refreshTimer);
+              refreshTimer = setTimeout(() => {
+                App.refreshActiveViews(storeName);
+              }, 120);
+            }
+          }, (error) => {
+            console.error(`Erro na sincronização (${storeName}):`, error);
+          });
+        });
+
+        return Promise.resolve();
+      },
+
+      async getAll(storeName) {
+        const snapshot = await dbFirestore.collection(storeName).get();
+        return snapshot.docs.map(doc => doc.data());
+      },
+
+      async get(storeName, id) {
+        const docRef = await dbFirestore.collection(storeName).doc(id).get();
+        return docRef.exists ? docRef.data() : null;
+      },
+
+      async put(storeName, item, silent = false) {
+        await dbFirestore.collection(storeName).doc(item.id).set(item);
+        return item;
+      },
+
+      async remove(storeName, id) {
+        await dbFirestore.collection(storeName).doc(id).delete();
+      }
+    };
+
+    /* ==========================================================================
+       3. UTILITÁRIOS (CRIPTOGRAFIA, IMAGENS, DADOS, UI)
+       ========================================================================== */
+    const Utils = {
+      uid(prefix = "id") {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      },
+
+      inviteCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "";
+        for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        return code;
+      },
+
+      async hashPassword(plain) {
+        const data = new TextEncoder().encode("aetheris_salt_" + plain);
+        const buf = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      },
+
+      async optimizeImage(file, maxSize = 180) {
+        if (!file) return null;
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement("canvas");
+              const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/jpeg", 0.8));
+            };
+            img.onerror = () => resolve(null);
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      },
+
+      avatarHTML(src, name = "?", sizeClass = "") {
+        const initials = (name || "?").trim().slice(0, 2).toUpperCase();
+        if (src) {
+          return `<img src="${src}" alt="${this.escape(name)}" class="avatar ${sizeClass}" />`;
+        }
+        return `<span class="avatar ${sizeClass}">${this.escape(initials)}</span>`;
+      },
+
+      escape(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      },
+
+      rollDie(sides) {
+        return Math.floor(Math.random() * sides) + 1;
+      },
+
+      parseDiceFormula(formula) {
+        const clean = formula.replace(/\s+/g, "").toLowerCase();
+        const match = clean.match(/^(\d*)d(\d+)([+-]\d+)?$/);
+        if (!match) return null;
+        const count = Math.min(Math.max(parseInt(match[1] || "1", 10), 1), 30);
+        const sides = Math.min(Math.max(parseInt(match[2], 10), 2), 1000);
+        const mod = parseInt(match[3] || "0", 10);
+        const rolls = Array.from({ length: count }, () => this.rollDie(sides));
+        const total = rolls.reduce((a, b) => a + b, 0) + mod;
+        return { formula: `${count}d${sides}${mod ? (mod > 0 ? `+${mod}` : mod) : ""}`, rolls, mod, total };
+      },
+
+      formatTime(ts) {
+        return new Date(ts).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      }
+    };
+
+    const UI = {
+      toast(message, variant = "") {
+        const root = document.getElementById("toast-root");
+        const el = document.createElement("div");
+        el.className = `toast ${variant}`;
+        el.textContent = message;
+        root.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          setTimeout(() => el.remove(), 200);
+        }, 3200);
+      },
+
+      toggleTheme() {
+        const html = document.documentElement;
+        const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        html.setAttribute("data-theme", next);
+        localStorage.setItem("aetheris_theme", next);
+      },
+
+      initTheme() {
+        const saved = localStorage.getItem("aetheris_theme");
+        if (saved) document.documentElement.setAttribute("data-theme", saved);
+      }
+    };
+
+    const Modal = {
+      open(html, large = false) {
+        const box = document.getElementById("modal-box");
+        box.className = large ? "modal modal-lg" : "modal";
+        box.innerHTML = html;
+        document.getElementById("modal-root").classList.remove("hidden");
+      },
+      close() {
+        document.getElementById("modal-root").classList.add("hidden");
+        document.getElementById("modal-box").innerHTML = "";
+      }
+    };
+
+    /* ==========================================================================
+       4. AUTENTICAÇÃO E PERFIL
+       ========================================================================== */
+    const AuthUI = {
+      mode: "login",
+
+      switchMode(mode) {
+        this.mode = mode;
+        document.getElementById("tab-login").classList.toggle("active", mode === "login");
+        document.getElementById("tab-register").classList.toggle("active", mode === "register");
+        document.getElementById("register-extra").classList.toggle("hidden", mode === "login");
+        document.getElementById("auth-submit-btn").textContent =
+          mode === "login" ? "Entrar na Sessão" : "Criar Conta e Entrar";
+        document.getElementById("auth-error").classList.add("hidden");
+      },
+
+      showError(msg) {
+        const el = document.getElementById("auth-error");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      },
+
+      async handleSubmit(e) {
+        e.preventDefault();
+        const username = document.getElementById("auth-username").value.trim();
+        const password = document.getElementById("auth-password").value;
+
+        try {
+          const users = await DB.getAll("usuarios");
+          const existing = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+
+          if (this.mode === "login") {
+            if (!existing) return this.showError("Usuário não encontrado.");
+            const hash = await Utils.hashPassword(password);
+            if (existing.passwordHash !== hash) return this.showError("Senha incorreta.");
+            await App.loginUser(existing);
+          } else {
+            if (existing) return this.showError("Este nome de usuário já está em uso.");
+            const file = document.getElementById("auth-avatar").files[0];
+            const avatar = await Utils.optimizeImage(file, 160);
+            const user = {
+              id: Utils.uid("usr"),
+              username,
+              passwordHash: await Utils.hashPassword(password),
+              avatar,
+              createdAt: Date.now()
+            };
+            await DB.put("usuarios", user);
+            await App.loginUser(user);
+            UI.toast("Conta criada com sucesso!", "success");
+          }
+        } catch (err) {
+          console.error(err);
+          this.showError("Erro ao conectar com o servidor Firebase. Verifique suas credenciais.");
+        }
+      },
+
+      async createQuickDemo() {
+        try {
+          const demoName = "Jogador_" + Math.floor(100 + Math.random() * 900);
+          const user = {
+            id: Utils.uid("usr"),
+            username: demoName,
+            passwordHash: await Utils.hashPassword("123"),
+            avatar: null,
+            createdAt: Date.now()
+          };
+          await DB.put("usuarios", user);
+
+          const sampleSheet = SheetFactory.createDefault(user.id, {
+            name: "Kaelen Vane",
+            race: "Humano",
+            subrace: "Versátil",
+            charClass: "Cavaleiro",
+            subclass: "",
+            level: 1,
+            attributes: { fisico: "d8", arcanum: "d4", emocional: "d6", carisma: "d6" },
+            hpMax: 12,
+            hpCurrent: 12,
+            destaques: ["Golpe de Escudo", "Ler Terreno de Batalha"],
+            nodulos: ["Precavido (Raça)", "Código de Combate: Postura Protetora (Classe)"],
+            abilities: ["Postura Protetora: Vantagem em testes para defender aliados vulneráveis."],
+            weapons: [{ name: "Espada Longa Durável", damage: "1d8", note: "Corpo a corpo" }],
+            armor: { name: "Armadura Média", category: "Média", rd: 5, movePen: -2, maxDurability: 5, durability: 5 }
+          });
+          await DB.put("fichas", sampleSheet);
+          await App.loginUser(user);
+          UI.toast(`Sessão demo iniciada como ${demoName}`, "hope");
+        } catch (err) {
+          console.error(err);
+          this.showError("Erro ao conectar com o servidor Firebase. Verifique suas credenciais.");
+        }
+      },
+
+      logout() {
+        localStorage.removeItem("aetheris_session_uid");
+        App.currentUser = null;
+        App.selectedSheetId = null;
+        App.selectedTableId = null;
+        document.getElementById("app-shell").classList.add("hidden");
+        document.getElementById("auth-screen").classList.remove("hidden");
+      }
+    };
+
+    const ProfileModal = {
+      open() {
+        const u = App.currentUser;
+        Modal.open(`
+          <div class="flex items-center justify-between" style="margin-bottom:1rem;">
+            <h3 style="font-size:1.05rem;">Perfil do Usuário</h3>
+            <button class="btn btn-sm" onclick="Modal.close()">Fechar</button>
+          </div>
+          <div class="flex items-center gap-3" style="margin-bottom:1rem;">
+            ${Utils.avatarHTML(u.avatar, u.username, "avatar-lg")}
+            <div>
+              <strong>${Utils.escape(u.username)}</strong>
+              <p class="xs muted">ID: <span class="mono">${u.id}</span></p>
+            </div>
+          </div>
+          <div style="margin-bottom:0.85rem;">
+            <label>Alterar Foto de Perfil</label>
+            <input type="file" id="profile-new-avatar" accept="image/*" />
+          </div>
+          <div class="flex justify-between gap-2">
+            <button class="btn btn-danger btn-sm" onclick="ProfileModal.removeAvatar()">Remover Foto</button>
+            <button class="btn btn-primary btn-sm" onclick="ProfileModal.saveAvatar()">Salvar Foto</button>
+          </div>
+        `);
+      },
+
+      async saveAvatar() {
+        const file = document.getElementById("profile-new-avatar").files[0];
+        if (!file) return UI.toast("Selecione uma imagem primeiro.", "danger");
+        App.currentUser.avatar = await Utils.optimizeImage(file, 160);
+        await DB.put("usuarios", App.currentUser);
+        App.renderHeader();
+        Modal.close();
+        UI.toast("Foto de perfil atualizada!", "success");
+      },
+
+      async removeAvatar() {
+        App.currentUser.avatar = null;
+        await DB.put("usuarios", App.currentUser);
+        App.renderHeader();
+        Modal.close();
+        UI.toast("Foto removida.");
+      }
+    };
+
+    /* ==========================================================================
+       5. FÁBRICA E GERENCIAMENTO DE FICHAS
+       ========================================================================== */
+    const SheetFactory = {
+      createDefault(ownerId, overrides = {}) {
+        return {
+          id: Utils.uid("chr"),
+          ownerId,
+          name: "Novo Personagem",
+          portrait: null,
+          race: "Humano",
+          subrace: "Versátil",
+          charClass: "Sobrevivente",
+          subclass: "",
+          level: 1,
+          distortionLevel: 0,
+          attributes: {
+            fisico: "d8",
+            arcanum: "d4",
+            emocional: "d6",
+            carisma: "d6"
+          },
+          hpMax: 6,
+          hpCurrent: 6,
+          hpTemp: 0,
+          hope: 0,
+          movement: 9,
+          psychBoxes: Array(8).fill(false),
+          psychSkull: false,
+          fatigueBoxes: Array(5).fill(false),
+          deathSaves: { successes: [false, false, false], failures: [false, false, false] },
+          destaques: ["Instinto Aguçado"],
+          nodulos: ["Precavido"],
+          abilities: ["Aprendizado Rápido: Gaste 3 Esperança em descanso para adquirir proficiência básica."],
+          distortions: [],
+          arcaneBurdens: [],
+          spells: [],
+          weapons: [{ name: "Arma Leve", damage: "1d6", note: "Rápida" }],
+          armor: { name: "Sem Armadura", category: "Nenhuma", rd: 0, movePen: 0, maxDurability: 0, durability: 0 },
+          inventory: "Kit de viagem, corda 10m, rações (3 dias)",
+          notes: "",
+          levelHistory: [
+            { level: 1, date: Date.now(), summary: "Criação inicial do personagem." }
+          ],
+          lastEditedByMaster: null,
+          updatedAt: Date.now(),
+          ...overrides
+        };
+      }
+    };
+
+    const SheetsUI = {
+      mode: "play", // 'play' | 'edit'
+      rollAdvantage: 0, // 0 normal, 1 vantagem, -1 desvantagem
+      useDestaque: false,
+      targetDT: "",
+
+      async renderList() {
+        document.getElementById("sheet-detail-container").classList.add("hidden");
+        const container = document.getElementById("sheets-list-container");
+        container.classList.remove("hidden");
+
+        const allSheets = await DB.getAll("fichas");
+        const mySheets = allSheets.filter(s => s.ownerId === App.currentUser.id);
+        const memberships = await DB.getAll("membrosDeMesa");
+        const tables = await DB.getAll("mesas");
+
+        container.innerHTML = `
+          <div class="flex items-center justify-between wrap gap-2" style="margin-bottom: 1.15rem;">
+            <div>
+              <h2 style="font-size: 1.15rem; font-weight: 600;">Minhas Fichas</h2>
+              <p class="small muted">Crie, evolua e utilize personagens com controles rápidos de sessão.</p>
+            </div>
+            <button class="btn btn-primary" onclick="SheetsUI.openCreateModal()">+ Nova Ficha</button>
+          </div>
+
+          ${mySheets.length === 0 ? `
+            <div class="card" style="text-align:center; padding: 2.5rem 1rem;">
+              <p class="muted" style="margin-bottom: 0.85rem;">Você ainda não possui fichas criadas.</p>
+              <button class="btn btn-primary" onclick="SheetsUI.openCreateModal()">Criar Primeira Ficha</button>
+            </div>
+          ` : `
+            <div class="grid-3">
+              ${mySheets.map(s => {
+                const linkedMembership = memberships.find(m => (m.sheetIds || []).includes(s.id));
+                const linkedTable = linkedMembership ? tables.find(t => t.id === linkedMembership.tableId) : null;
+                return `
+                  <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:0.85rem;">
+                    <div>
+                      <div class="flex items-center justify-between gap-2" style="margin-bottom:0.65rem;">
+                        <div class="flex items-center gap-2">
+                          ${Utils.avatarHTML(s.portrait, s.name)}
+                          <div>
+                            <strong style="display:block; line-height:1.2;">${Utils.escape(s.name)}</strong>
+                            <span class="xs muted">${Utils.escape(s.race)} • ${Utils.escape(s.charClass)}</span>
+                          </div>
+                        </div>
+                        <span class="badge mono">Nv ${s.level}</span>
+                      </div>
+
+                      <div class="flex gap-1 wrap" style="margin-bottom:0.6rem;">
+                        <span class="badge badge-danger mono">PV ${s.hpCurrent}/${s.hpMax}</span>
+                        <span class="badge badge-hope mono">Esp ${s.hope}</span>
+                        <span class="badge mono">Fís ${s.attributes.fisico}</span>
+                        <span class="badge mono">Arc ${s.attributes.arcanum}</span>
+                      </div>
+
+                      ${linkedTable ? `<p class="xs badge badge-success">Mesa: ${Utils.escape(linkedTable.name)}</p>` : ""}
+                      ${s.lastEditedByMaster ? `<p class="xs muted" style="margin-top:0.35rem;">Editado pelo Mestre ${Utils.escape(s.lastEditedByMaster.masterName)}</p>` : ""}
+                    </div>
+
+                    <div class="flex gap-2">
+                      <button class="btn btn-primary btn-sm" style="flex:1;" onclick="SheetsUI.openSheet('${s.id}', 'play')">Abrir Ficha</button>
+                      <button class="btn btn-danger btn-sm" onclick="SheetsUI.deleteSheet('${s.id}')">Excluir</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `}
+        `;
+      },
+
+      openCreateModal() {
+        Modal.open(`
+          <div class="flex items-center justify-between" style="margin-bottom:1rem;">
+            <h3 style="font-size:1.05rem;">Criar Nova Ficha</h3>
+            <button class="btn btn-sm" onclick="Modal.close()">Fechar</button>
+          </div>
+          <form onsubmit="SheetsUI.handleCreate(event)">
+            <div class="grid-2" style="margin-bottom:0.8rem;">
+              <div>
+                <label>Nome do Personagem *</label>
+                <input id="new-chr-name" type="text" required placeholder="Ex.: Lyra Ashwood" />
+              </div>
+              <div>
+                <label>Nível Inicial</label>
+                <input id="new-chr-level" type="number" min="1" max="20" value="1" />
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:0.8rem;">
+              <div>
+                <label>Raça / Sub-raça (Preset ou Livre)</label>
+                <select id="new-chr-race-preset" onchange="SheetsUI.applyRacePreset(this.value)">
+                  ${SYSTEM_PRESETS.races.map((r, idx) => `<option value="${idx}">${r.name} (${r.subrace})</option>`).join("")}
+                  <option value="custom">Personalizada...</option>
+                </select>
+                <input id="new-chr-race" type="text" value="Humano" style="margin-top:0.35rem;" placeholder="Raça" />
+                <input id="new-chr-subrace" type="text" value="Versátil" style="margin-top:0.35rem;" placeholder="Sub-raça" />
+              </div>
+
+              <div>
+                <label>Classe (Define Dado de PV)</label>
+                <select id="new-chr-class-preset" onchange="SheetsUI.applyClassPreset(this.value)">
+                  ${SYSTEM_PRESETS.classes.map((c, idx) => `<option value="${idx}">${c.name} (1d${c.hitDie} PV • ${c.attr.toUpperCase()})</option>`).join("")}
+                  <option value="custom">Personalizada...</option>
+                </select>
+                <input id="new-chr-class" type="text" value="Cavaleiro" style="margin-top:0.35rem;" placeholder="Classe" />
+                <input id="new-chr-hp" type="number" min="1" value="12" style="margin-top:0.35rem;" placeholder="PV Máximo" />
+              </div>
+            </div>
+
+            <div style="margin-bottom:0.85rem;">
+              <label>Distribuição de Atributos (Padrão: 1d8, 2d6, 1d4)</label>
+              <div class="grid-4">
+                ${SYSTEM_PRESETS.attributes.map((a, i) => `
+                  <div>
+                    <span class="xs muted">${a.label}</span>
+                    <select id="new-attr-${a.key}">
+                      ${SYSTEM_PRESETS.diceSteps.map(d => `<option value="${d}" ${(i===0&&d==='d8')||(i===1&&d==='d4')||(i>=2&&d==='d6')?'selected':''}>${d}</option>`).join("")}
+                    </select>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:0.95rem;">
+              <div>
+                <label>Destaque Inicial (Nível 1)</label>
+                <input id="new-chr-destaque" type="text" value="Golpe Preciso" placeholder="Ex.: Conjurar Rápido" />
+              </div>
+              <div>
+                <label>Retrato do Personagem (opcional)</label>
+                <input id="new-chr-portrait" type="file" accept="image/*" />
+              </div>
+            </div>
+
+            <div class="flex justify-between gap-2">
+              <button type="button" class="btn" onclick="Modal.close()">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Criar Personagem</button>
+            </div>
+          </form>
+        `, true);
+      },
+
+      applyRacePreset(val) {
+        if (val === "custom") return;
+        const r = SYSTEM_PRESETS.races[Number(val)];
+        document.getElementById("new-chr-race").value = r.name;
+        document.getElementById("new-chr-subrace").value = r.subrace;
+      },
+
+      applyClassPreset(val) {
+        if (val === "custom") return;
+        const c = SYSTEM_PRESETS.classes[Number(val)];
+        const lvl = Math.max(1, parseInt(document.getElementById("new-chr-level").value || "1", 10));
+        document.getElementById("new-chr-class").value = c.name;
+        document.getElementById("new-chr-hp").value = c.hitDie * lvl;
+      },
+
+      async handleCreate(e) {
+        e.preventDefault();
+        const raceIdx = document.getElementById("new-chr-race-preset").value;
+        const classIdx = document.getElementById("new-chr-class-preset").value;
+        const racePreset = raceIdx !== "custom" ? SYSTEM_PRESETS.races[Number(raceIdx)] : null;
+        const classPreset = classIdx !== "custom" ? SYSTEM_PRESETS.classes[Number(classIdx)] : null;
+
+        const level = Math.max(1, parseInt(document.getElementById("new-chr-level").value || "1", 10));
+        const hpMax = Math.max(1, parseInt(document.getElementById("new-chr-hp").value || "8", 10));
+        const file = document.getElementById("new-chr-portrait").files[0];
+        const portrait = await Utils.optimizeImage(file, 180);
+
+        const nodulos = [];
+        if (racePreset) nodulos.push(`${racePreset.nm} (${racePreset.name})`);
+        if (classPreset) nodulos.push(`${classPreset.nm} (${classPreset.name})`);
+
+        const sheet = SheetFactory.createDefault(App.currentUser.id, {
+          name: document.getElementById("new-chr-name").value.trim(),
+          portrait,
+          race: document.getElementById("new-chr-race").value.trim() || "Humano",
+          subrace: document.getElementById("new-chr-subrace").value.trim(),
+          charClass: document.getElementById("new-chr-class").value.trim() || "Aventureiro",
+          level,
+          hpMax,
+          hpCurrent: hpMax,
+          attributes: {
+            fisico: document.getElementById("new-attr-fisico").value,
+            arcanum: document.getElementById("new-attr-arcanum").value,
+            emocional: document.getElementById("new-attr-emocional").value,
+            carisma: document.getElementById("new-attr-carisma").value
+          },
+          destaques: [document.getElementById("new-chr-destaque").value.trim() || "Especialização"],
+          nodulos: nodulos.length ? nodulos : ["Nódulo de Mudança Básico"]
+        });
+
+        await DB.put("fichas", sheet);
+        Modal.close();
+        UI.toast(`Ficha "${sheet.name}" criada!`, "success");
+        this.openSheet(sheet.id, "play");
+      },
+
+      async deleteSheet(id) {
+        if (!confirm("Excluir esta ficha permanentemente?")) return;
+        await DB.remove("fichas", id);
+        UI.toast("Ficha excluída.");
+        this.renderList();
+      },
+
+      async openSheet(sheetId, mode = "play", returnToTableId = null) {
+        App.selectedSheetId = sheetId;
+        App.sheetReturnTableId = returnToTableId;
+        this.mode = mode;
+
+        if (returnToTableId) {
+          App.navigate("sheets", false);
+        }
+
+        document.getElementById("sheets-list-container").classList.add("hidden");
+        const container = document.getElementById("sheet-detail-container");
+        container.classList.remove("hidden");
+
+        const sheet = await DB.get("fichas", sheetId);
+        if (!sheet) return this.renderList();
+
+        const isMasterEditing = sheet.ownerId !== App.currentUser.id;
+        const effectiveMove = Math.max(0, (sheet.movement || 9) + (sheet.armor?.movePen || 0));
+
+        container.innerHTML = `
+          <!-- BARRA SUPERIOR DA FICHA -->
+          <div class="card" style="margin-bottom: 1rem;">
+            <div class="flex items-center justify-between wrap gap-2">
+              <div class="flex items-center gap-3">
+                <button class="btn btn-sm" onclick="${returnToTableId ? `App.navigate('tables'); TablesUI.openTable('${returnToTableId}')` : `SheetsUI.renderList()`}">
+                  ← Voltar
+                </button>
+                ${Utils.avatarHTML(sheet.portrait, sheet.name, "avatar-lg")}
+                <div>
+                  <div class="flex items-center gap-2 wrap">
+                    <h2 style="font-size: 1.2rem; font-weight: 700;">${Utils.escape(sheet.name)}</h2>
+                    <span class="badge mono">Nível ${sheet.level}</span>
+                    ${sheet.distortionLevel > 0 ? `<span class="badge badge-distortion mono">Distorção ${sheet.distortionLevel}</span>` : ""}
+                    ${isMasterEditing ? `<span class="badge badge-distortion">Modo Mestre (Editando Jogador)</span>` : ""}
+                  </div>
+                  <p class="small muted">
+                    ${Utils.escape(sheet.race)}${sheet.subrace ? ` (${Utils.escape(sheet.subrace)})` : ""} •
+                    ${Utils.escape(sheet.charClass)}${sheet.subclass ? ` — ${Utils.escape(sheet.subclass)}` : ""} •
+                    Deslocamento: <strong class="mono">${effectiveMove}m</strong>
+                  </p>
+                  ${sheet.lastEditedByMaster ? `
+                    <p class="xs" style="color: var(--distortion); margin-top: 0.2rem;">
+                      Último ajuste pelo Mestre ${Utils.escape(sheet.lastEditedByMaster.masterName)} às ${Utils.formatTime(sheet.lastEditedByMaster.at)}
+                    </p>
+                  ` : ""}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 wrap">
+                <button class="btn btn-hope btn-sm" onclick="SheetsUI.openLevelUpModal('${sheet.id}')">
+                  ▲ Upar de Nível
+                </button>
+                <div class="nav-pills">
+                  <button class="nav-pill ${this.mode === 'play' ? 'active' : ''}" onclick="SheetsUI.openSheet('${sheet.id}', 'play', ${returnToTableId ? `'${returnToTableId}'` : 'null'})">Modo Jogo</button>
+                  <button class="nav-pill ${this.mode === 'edit' ? 'active' : ''}" onclick="SheetsUI.openSheet('${sheet.id}', 'edit', ${returnToTableId ? `'${returnToTableId}'` : 'null'})">Editar Ficha</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          ${this.mode === "play" ? this.renderPlayMode(sheet) : this.renderEditMode(sheet)}
+        `;
+      },
+
+      renderPlayMode(sheet) {
+        const isDying = sheet.hpCurrent <= 0;
+        return `
+          <div class="sheet-layout">
+            <!-- COLUNA ESQUERDA: VITAIS, ATRIBUTOS E ROLAGEM RÁPIDA -->
+            <div style="display:flex; flex-direction:column; gap:1rem;">
+
+              <!-- VITAIS & RECURSOS -->
+              <div class="card">
+                <div class="grid-2" style="margin-bottom: 1rem;">
+                  <div style="background: var(--bg-subtle); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+                    <div class="flex items-center justify-between" style="margin-bottom:0.4rem;">
+                      <span class="xs muted" style="font-weight:600;">PONTOS DE VIDA (PV)</span>
+                      <span class="mono" style="font-weight:700; color:${isDying ? 'var(--danger)' : 'var(--text-primary)'};">
+                        ${sheet.hpCurrent} / ${sheet.hpMax} ${sheet.hpTemp > 0 ? `(+${sheet.hpTemp})` : ""}
+                      </span>
+                    </div>
+                    <div class="stepper-group" style="width:100%; justify-content:space-between;">
+                      <button class="stepper-btn" onclick="SheetsUI.adjustStat('${sheet.id}', 'hpCurrent', -5)">-5</button>
+                      <button class="stepper-btn" onclick="SheetsUI.adjustStat('${sheet.id}', 'hpCurrent', -1)">-1</button>
+                      <button class="stepper-btn" onclick="SheetsUI.adjustStat('${sheet.id}', 'hpCurrent', 1)">+1</button>
+                      <button class="stepper-btn" onclick="SheetsUI.adjustStat('${sheet.id}', 'hpCurrent', 5)">+5</button>
+                      <button class="stepper-btn" title="+1 PV Temporário" onclick="SheetsUI.adjustStat('${sheet.id}', 'hpTemp', 1)">+Tmp</button>
+                    </div>
+                  </div>
+
+                  <div style="background: var(--bg-subtle); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+                    <div class="flex items-center justify-between" style="margin-bottom:0.4rem;">
+                      <span class="xs muted" style="font-weight:600;">PONTOS DE ESPERANÇA</span>
+                      <span class="mono" style="font-weight:700; color:var(--hope); font-size:1.05rem;">${sheet.hope}</span>
+                    </div>
+                    <div class="stepper-group" style="width:100%; justify-content:space-between;">
+                      <button class="stepper-btn" onclick="SheetsUI.adjustStat('${sheet.id}', 'hope', -1)">-1</button>
+                      <button class="stepper-btn" onclick="SheetsUI.adjustStat('${sheet.id}', 'hope', 1)">+1</button>
+                      <button class="btn btn-sm btn-hope" onclick="SheetsUI.spendNM('${sheet.id}')" title="Gasta 3 Esperança para converter falha em sucesso">Usar NM (-3)</button>
+                    </div>
+                  </div>
+                </div>
+
+                ${isDying ? `
+                  <div style="background: var(--danger-soft); border: 1px solid var(--danger); border-radius: var(--radius-sm); padding: 0.7rem; margin-bottom: 0.9rem;">
+                    <div class="flex items-center justify-between wrap gap-2">
+                      <strong class="small" style="color:var(--danger);">ESTADO MORRENDO (Teste de Físico ao mudar Foco)</strong>
+                      <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-1">
+                          <span class="xs">Sucessos:</span>
+                          ${sheet.deathSaves.successes.map((v, i) => `
+                            <span class="track-box ${v ? 'checked-hope' : ''}" onclick="SheetsUI.toggleDeathSave('${sheet.id}', 'successes', ${i})">✓</span>
+                          `).join("")}
+                        </div>
+                        <div class="flex items-center gap-1">
+                          <span class="xs">Falhas:</span>
+                          ${sheet.deathSaves.failures.map((v, i) => `
+                            <span class="track-box ${v ? 'checked' : ''}" onclick="SheetsUI.toggleDeathSave('${sheet.id}', 'failures', ${i})">✕</span>
+                          `).join("")}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ` : ""}
+
+                <!-- BARRA DE PSICOLÓGICO E CANSAÇO -->
+                <div class="grid-2">
+                  <div>
+                    <div class="flex items-center justify-between" style="margin-bottom:0.35rem;">
+                      <span class="xs muted" style="font-weight:600;">BARRA DE PSICOLÓGICO (8 + Caveira)</span>
+                      <button class="xs muted" onclick="SheetsUI.clearPsych('${sheet.id}')">Limpar</button>
+                    </div>
+                    <div class="track-boxes">
+                      ${sheet.psychBoxes.map((checked, idx) => `
+                        <button type="button" class="track-box ${checked ? 'checked' : ''}" onclick="SheetsUI.toggleTrack('${sheet.id}', 'psychBoxes', ${idx})">${idx + 1}</button>
+                      `).join("")}
+                      <button type="button" class="track-box skull ${sheet.psychSkull ? 'checked' : ''}" title="Colapso / Distorção (1d4)" onclick="SheetsUI.triggerPsychCollapse('${sheet.id}')">☠</button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="flex items-center justify-between" style="margin-bottom:0.35rem;">
+                      <span class="xs muted" style="font-weight:600;">MARCADORES DE CANSAÇO (5)</span>
+                    </div>
+                    <div class="track-boxes">
+                      ${sheet.fatigueBoxes.map((checked, idx) => `
+                        <button type="button" class="track-box ${checked ? 'checked' : ''}" onclick="SheetsUI.toggleTrack('${sheet.id}', 'fatigueBoxes', ${idx})">${idx + 1}</button>
+                      `).join("")}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ATRIBUTOS & TESTE RÁPIDO (ESPERANÇA vs DISTORÇÃO) -->
+              <div class="card">
+                <div class="flex items-center justify-between wrap gap-2" style="margin-bottom: 0.75rem;">
+                  <div>
+                    <h3 style="font-size: 0.95rem;">Testes de Atributo (2d[Atributo])</h3>
+                    <p class="xs muted">Clique em um atributo para rolar Esperança vs. Distorção.</p>
+                  </div>
+                  <div class="flex items-center gap-1 wrap">
+                    <button class="btn btn-sm ${this.rollAdvantage === -1 ? 'btn-danger' : ''}" onclick="SheetsUI.setAdvantage(-1, '${sheet.id}')">Desv (-1d)</button>
+                    <button class="btn btn-sm ${this.rollAdvantage === 0 ? 'btn-primary' : ''}" onclick="SheetsUI.setAdvantage(0, '${sheet.id}')">Normal</button>
+                    <button class="btn btn-sm ${this.rollAdvantage === 1 ? 'btn-hope' : ''}" onclick="SheetsUI.setAdvantage(1, '${sheet.id}')">Vant (+1d)</button>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 wrap" style="margin-bottom: 0.8rem;">
+                  <div style="width: 110px;">
+                    <input type="number" id="quick-dt-input" placeholder="DT (opc.)" value="${this.targetDT}" onchange="SheetsUI.targetDT = this.value" />
+                  </div>
+                  <label class="flex items-center gap-1" style="margin:0; cursor:pointer; background:var(--bg-subtle); padding:0.45rem 0.65rem; border-radius:var(--radius-sm); border:1px solid var(--border);">
+                    <input type="checkbox" style="width:auto;" ${this.useDestaque ? "checked" : ""} onchange="SheetsUI.useDestaque = this.checked" />
+                    <span class="xs">Aplicar Destaque (-1 Esp / +2)</span>
+                  </label>
+                </div>
+
+                <div class="grid-4">
+                  ${SYSTEM_PRESETS.attributes.map(attr => `
+                    <div class="attr-card" onclick="DiceEngine.rollSystemAttribute('${sheet.id}', '${attr.key}')">
+                      <div class="xs muted" style="font-weight:600; text-transform:uppercase;">${attr.label}</div>
+                      <div class="attr-die">${sheet.attributes[attr.key]}</div>
+                      <div class="xs muted">Rolar 2${sheet.attributes[attr.key]}</div>
+                    </div>
+                  `).join("")}
+                </div>
+
+                <!-- ROLAGEM LIVRE & TABELAS DO SISTEMA -->
+                <div style="margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid var(--border);">
+                  <div class="flex items-center gap-2 wrap">
+                    <input id="sheet-custom-dice" type="text" placeholder="Ex.: 2d6+3 ou 1d20" style="max-width: 170px;" />
+                    <button class="btn btn-sm btn-primary" onclick="DiceEngine.rollCustomFromSheet('${sheet.id}')">Rolar Fórmula</button>
+                    <button class="btn btn-sm btn-distortion" onclick="DiceEngine.rollSystemTable('${sheet.id}', 'distortion')">1d4 Distorção</button>
+                    <button class="btn btn-sm btn-distortion" onclick="DiceEngine.rollSystemTable('${sheet.id}', 'burden')">1d8 Fardo Arcano</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ARMADURA & EQUIPAMENTO DE COMBATE -->
+              <div class="card">
+                <div class="flex items-center justify-between" style="margin-bottom: 0.65rem;">
+                  <h3 style="font-size: 0.95rem;">Armadura & Armas</h3>
+                  <span class="xs muted">Defesa Ativa substitui CA</span>
+                </div>
+
+                <div class="item-row" style="margin-bottom: 0.65rem;">
+                  <div>
+                    <strong class="small">${Utils.escape(sheet.armor?.name || "Sem Armadura")}</strong>
+                    <p class="xs muted">
+                      RD: <strong class="mono">${sheet.armor?.rd || 0}</strong> •
+                      Mov: <strong class="mono">${sheet.armor?.movePen || 0}m</strong> •
+                      Durabilidade: <strong class="mono">${sheet.armor?.durability || 0}/${sheet.armor?.maxDurability || 0}</strong>
+                    </p>
+                  </div>
+                  ${(sheet.armor?.maxDurability || 0) > 0 ? `
+                    <div class="flex gap-1">
+                      <button class="btn btn-sm btn-distortion" onclick="SheetsUI.useArmor('${sheet.id}')" ${(sheet.armor.durability <= 0) ? "disabled" : ""}>
+                        Ativar (-1 Uso)
+                      </button>
+                      <button class="btn btn-sm" onclick="SheetsUI.repairArmor('${sheet.id}')" title="Reparar Armadura">Reparar</button>
+                    </div>
+                  ` : ""}
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:0.45rem;">
+                  ${(sheet.weapons || []).map(w => `
+                    <div class="item-row">
+                      <div>
+                        <strong class="small">${Utils.escape(w.name)}</strong>
+                        ${w.note ? `<span class="xs muted"> — ${Utils.escape(w.note)}</span>` : ""}
+                      </div>
+                      <button class="btn btn-sm mono" onclick="DiceEngine.rollFormulaForSheet('${sheet.id}', '${Utils.escape(w.damage)}', 'Dano: ${Utils.escape(w.name)}')">
+                        Dano ${Utils.escape(w.damage)}
+                      </button>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+
+            <!-- COLUNA DIREITA: DESTAQUES, NÓDULOS, MAGIAS E HISTÓRICO -->
+            <div style="display:flex; flex-direction:column; gap:1rem;">
+              <div class="card">
+                <h3 style="font-size: 0.95rem; margin-bottom: 0.6rem;">Destaques & Nódulos de Mudança (NM)</h3>
+                <div style="margin-bottom: 0.8rem;">
+                  <span class="xs muted" style="font-weight:600;">DESTAQUES (+2 por 1 Esperança)</span>
+                  <div class="flex gap-1 wrap" style="margin-top:0.35rem;">
+                    ${(sheet.destaques || []).map(d => `
+                      <span class="badge badge-hope" style="cursor:pointer;" onclick="SheetsUI.quickUseDestaque('${sheet.id}', '${Utils.escape(d)}')" title="Clique para gastar 1 Esperança e ativar">+2 ${Utils.escape(d)}</span>
+                    `).join("")}
+                  </div>
+                </div>
+
+                <div>
+                  <span class="xs muted" style="font-weight:600;">NÓDULOS DE MUDANÇA (3 Esperança = Converter Falha)</span>
+                  <div style="display:flex; flex-direction:column; gap:0.35rem; margin-top:0.35rem;">
+                    ${(sheet.nodulos || []).map(n => `<div class="item-row small">${Utils.escape(n)}</div>`).join("")}
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3 style="font-size: 0.95rem; margin-bottom: 0.6rem;">Habilidades & Magias</h3>
+                <div style="display:flex; flex-direction:column; gap:0.4rem; margin-bottom:0.8rem;">
+                  ${(sheet.abilities || []).map(ab => `<div class="item-row small">${Utils.escape(ab)}</div>`).join("")}
+                </div>
+
+                ${(sheet.spells || []).length > 0 ? `
+                  <span class="xs muted" style="font-weight:600;">MAGIAS CONHECIDAS</span>
+                  <div style="display:flex; flex-direction:column; gap:0.4rem; margin-top:0.35rem;">
+                    ${sheet.spells.map(sp => `
+                      <div class="item-row">
+                        <div>
+                          <strong class="small">${Utils.escape(sp.name)}</strong>
+                          <span class="badge xs">${Utils.escape(sp.type || "Corpórea")}</span>
+                          ${sp.component ? `<p class="xs muted">Comp.: ${Utils.escape(sp.component)}</p>` : ""}
+                        </div>
+                        <button class="btn btn-sm btn-hope" onclick="DiceEngine.rollSystemAttribute('${sheet.id}', 'arcanum', 'Magia: ${Utils.escape(sp.name)}')">Conjurar</button>
+                      </div>
+                    `).join("")}
+                  </div>
+                ` : `<p class="xs muted">Nenhuma magia cadastrada (adicione em Editar Ficha).</p>`}
+              </div>
+
+              <div class="card">
+                <h3 style="font-size: 0.95rem; margin-bottom: 0.5rem;">Inventário & Anotações</h3>
+                <p class="small" style="white-space: pre-wrap; margin-bottom: 0.6rem;">${Utils.escape(sheet.inventory || "—")}</p>
+                ${sheet.notes ? `<p class="xs muted" style="white-space: pre-wrap; border-top:1px solid var(--border); padding-top:0.5rem;">${Utils.escape(sheet.notes)}</p>` : ""}
+              </div>
+
+              <div class="card">
+                <h3 style="font-size: 0.95rem; margin-bottom: 0.5rem;">Histórico de Evolução</h3>
+                <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                  ${(sheet.levelHistory || []).slice().reverse().map(h => `
+                    <div class="xs muted" style="padding:0.35rem 0; border-bottom:1px solid var(--border);">
+                      <strong class="mono">Nv ${h.level}:</strong> ${Utils.escape(h.summary)}
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      renderEditMode(sheet) {
+        return `
+          <form class="card" onsubmit="SheetsUI.saveEditForm(event, '${sheet.id}')">
+            <h3 style="font-size: 1rem; margin-bottom: 1rem;">Editar Ficha Completa</h3>
+
+            <div class="grid-3" style="margin-bottom:0.85rem;">
+              <div>
+                <label>Nome</label>
+                <input id="ed-name" type="text" value="${Utils.escape(sheet.name)}" required />
+              </div>
+              <div>
+                <label>Raça</label>
+                <input id="ed-race" type="text" value="${Utils.escape(sheet.race)}" />
+              </div>
+              <div>
+                <label>Sub-raça</label>
+                <input id="ed-subrace" type="text" value="${Utils.escape(sheet.subrace)}" />
+              </div>
+            </div>
+
+            <div class="grid-4" style="margin-bottom:0.85rem;">
+              <div>
+                <label>Classe</label>
+                <input id="ed-class" type="text" value="${Utils.escape(sheet.charClass)}" />
+              </div>
+              <div>
+                <label>Subclasse / Arquétipo</label>
+                <input id="ed-subclass" type="text" value="${Utils.escape(sheet.subclass)}" />
+              </div>
+              <div>
+                <label>Nível</label>
+                <input id="ed-level" type="number" min="1" max="20" value="${sheet.level}" />
+              </div>
+              <div>
+                <label>Nível de Distorção</label>
+                <input id="ed-distortion" type="number" min="0" value="${sheet.distortionLevel || 0}" />
+              </div>
+            </div>
+
+            <div class="grid-4" style="margin-bottom:0.85rem;">
+              ${SYSTEM_PRESETS.attributes.map(a => `
+                <div>
+                  <label>${a.label}</label>
+                  <select id="ed-attr-${a.key}">
+                    ${SYSTEM_PRESETS.diceSteps.map(d => `<option value="${d}" ${sheet.attributes[a.key]===d?'selected':''}>${d}</option>`).join("")}
+                  </select>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="grid-3" style="margin-bottom:0.85rem;">
+              <div>
+                <label>PV Máximo</label>
+                <input id="ed-hpmax" type="number" min="1" value="${sheet.hpMax}" />
+              </div>
+              <div>
+                <label>Deslocamento Base (m)</label>
+                <input id="ed-move" type="number" min="0" value="${sheet.movement || 9}" />
+              </div>
+              <div>
+                <label>Armadura Equipada</label>
+                <select id="ed-armor">
+                  ${SYSTEM_PRESETS.armors.map((ar, idx) => `
+                    <option value="${idx}" ${sheet.armor?.name === ar.name ? 'selected' : ''}>${ar.name} (RD ${ar.rd}, Dur. ${ar.maxDurability})</option>
+                  `).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:0.85rem;">
+              <div>
+                <label>Destaques (1 por linha)</label>
+                <textarea id="ed-destaques" rows="3">${Utils.escape((sheet.destaques || []).join("\n"))}</textarea>
+              </div>
+              <div>
+                <label>Nódulos de Mudança (1 por linha)</label>
+                <textarea id="ed-nodulos" rows="3">${Utils.escape((sheet.nodulos || []).join("\n"))}</textarea>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:0.85rem;">
+              <div>
+                <label>Habilidades (1 por linha)</label>
+                <textarea id="ed-abilities" rows="4">${Utils.escape((sheet.abilities || []).join("\n"))}</textarea>
+              </div>
+              <div>
+                <label>Magias (Formato: Nome | Corpórea/Incorpórea | Componente)</label>
+                <textarea id="ed-spells" rows="4" placeholder="Descarga Estática | Corpórea | Fagulha de metal">${Utils.escape((sheet.spells || []).map(sp => `${sp.name} | ${sp.type} | ${sp.component || ""}`).join("\n"))}</textarea>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:0.85rem;">
+              <div>
+                <label>Armas (Formato: Nome | Dano | Obs)</label>
+                <textarea id="ed-weapons" rows="3">${Utils.escape((sheet.weapons || []).map(w => `${w.name} | ${w.damage} | ${w.note || ""}`).join("\n"))}</textarea>
+              </div>
+              <div>
+                <label>Trocar Retrato (opcional)</label>
+                <input id="ed-portrait" type="file" accept="image/*" />
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:1rem;">
+              <div>
+                <label>Inventário / Equipamentos</label>
+                <textarea id="ed-inventory" rows="3">${Utils.escape(sheet.inventory || "")}</textarea>
+              </div>
+              <div>
+                <label>Anotações Rápidas</label>
+                <textarea id="ed-notes" rows="3">${Utils.escape(sheet.notes || "")}</textarea>
+              </div>
+            </div>
+
+            <div class="flex justify-between gap-2">
+              <button type="button" class="btn" onclick="SheetsUI.openSheet('${sheet.id}', 'play', ${App.sheetReturnTableId ? `'${App.sheetReturnTableId}'` : 'null'})">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+            </div>
+          </form>
+        `;
+      },
+
+      async saveEditForm(e, sheetId) {
+        e.preventDefault();
+        const sheet = await DB.get("fichas", sheetId);
+        if (!sheet) return;
+
+        const armorPreset = SYSTEM_PRESETS.armors[Number(document.getElementById("ed-armor").value)];
+        const file = document.getElementById("ed-portrait").files[0];
+        if (file) sheet.portrait = await Utils.optimizeImage(file, 180);
+
+        sheet.name = document.getElementById("ed-name").value.trim();
+        sheet.race = document.getElementById("ed-race").value.trim();
+        sheet.subrace = document.getElementById("ed-subrace").value.trim();
+        sheet.charClass = document.getElementById("ed-class").value.trim();
+        sheet.subclass = document.getElementById("ed-subclass").value.trim();
+        sheet.level = Math.max(1, parseInt(document.getElementById("ed-level").value || "1", 10));
+        sheet.distortionLevel = Math.max(0, parseInt(document.getElementById("ed-distortion").value || "0", 10));
+        sheet.hpMax = Math.max(1, parseInt(document.getElementById("ed-hpmax").value || "1", 10));
+        sheet.hpCurrent = Math.min(sheet.hpCurrent, sheet.hpMax);
+        sheet.movement = Math.max(0, parseInt(document.getElementById("ed-move").value || "9", 10));
+
+        SYSTEM_PRESETS.attributes.forEach(a => {
+          sheet.attributes[a.key] = document.getElementById(`ed-attr-${a.key}`).value;
+        });
+
+        sheet.armor = { ...armorPreset, durability: armorPreset.maxDurability };
+        sheet.destaques = document.getElementById("ed-destaques").value.split("\n").map(s => s.trim()).filter(Boolean);
+        sheet.nodulos = document.getElementById("ed-nodulos").value.split("\n").map(s => s.trim()).filter(Boolean);
+        sheet.abilities = document.getElementById("ed-abilities").value.split("\n").map(s => s.trim()).filter(Boolean);
+
+        sheet.spells = document.getElementById("ed-spells").value.split("\n").map(line => {
+          const [name, type, component] = line.split("|").map(s => s.trim());
+          return name ? { name, type: type || "Corpórea", component: component || "" } : null;
+        }).filter(Boolean);
+
+        sheet.weapons = document.getElementById("ed-weapons").value.split("\n").map(line => {
+          const [name, damage, note] = line.split("|").map(s => s.trim());
+          return name ? { name, damage: damage || "1d6", note: note || "" } : null;
+        }).filter(Boolean);
+
+        sheet.inventory = document.getElementById("ed-inventory").value;
+        sheet.notes = document.getElementById("ed-notes").value;
+
+        this.markMasterAuditIfNeeded(sheet);
+        await DB.put("fichas", sheet);
+        UI.toast("Ficha salva com sucesso!", "success");
+        this.openSheet(sheet.id, "play", App.sheetReturnTableId);
+      },
+
+      markMasterAuditIfNeeded(sheet) {
+        sheet.updatedAt = Date.now();
+        if (sheet.ownerId !== App.currentUser.id) {
+          sheet.lastEditedByMaster = {
+            masterId: App.currentUser.id,
+            masterName: App.currentUser.username,
+            at: Date.now()
+          };
+        }
+      },
+
+      async adjustStat(sheetId, field, delta) {
+        const sheet = await DB.get("fichas", sheetId);
+        if (!sheet) return;
+        if (field === "hpCurrent") {
+          sheet.hpCurrent = Math.max(-20, Math.min(sheet.hpMax, sheet.hpCurrent + delta));
+          if (sheet.hpCurrent > 0) {
+            sheet.deathSaves = { successes: [false, false, false], failures: [false, false, false] };
+          }
+        } else {
+          sheet[field] = Math.max(0, (sheet[field] || 0) + delta);
+        }
+        this.markMasterAuditIfNeeded(sheet);
+        await DB.put("fichas", sheet);
+        this.openSheet(sheetId, this.mode, App.sheetReturnTableId);
+      },
+
+      async spendNM(sheetId) {
+        const sheet = await DB.get("fichas", sheetId);
+        if (!sheet) return;
+        if (sheet.hope < 3) return UI.toast("São necessários 3 Pontos de Esperança para ativar o Nódulo de Mudança.", "danger");
+        sheet.hope -= 3;
+        this.markMasterAuditIfNeeded(sheet);
+        await DB.put("fichas", sheet);
+        UI.toast("Nódulo de Mudança ativado (-3 Esperança): Falha convertida em sucesso!", "hope");
+        this.openSheet(sheetId, this.mode, App.sheetReturnTableId);
+      },
+
+      async quickUseDestaque(sheetId, name) {
+        const sheet = await DB.get("fichas", sheetId);
+        if (!sheet) return;
+        if (sheet.hope < 1) return UI.toast("Sem Pontos de Esperança suficientes.", "danger");
+        sheet.hope -= 1;
+        this.markMasterAuditIfNeeded(sheet);
+        await DB.put("fichas", sheet);
+        UI.toast(`Destaque "${name}" ativado (-1 Esperança, +2 no teste)!`, "hope");
+        this.openSheet(sheetId, this.mode, App.sheetReturnTableId);
+      },
+
+      async toggleTrack(sheetId, trackKey, idx) {
+        const sheet = await DB.get("fichas", sheetId);
+        if (!sheet) return;
+        sheet[trackKey][idx] = !sheet[trackKey][idx];
+        this.markMasterAuditIfNeeded(sheet);
+        await DB.put("fichas", sheet);
+        this.openSheet(sheetId, this.mode, App.sheetReturnTableId);
+      },
+
+      async clearPsych(sheetId) {
+        const sheet = await DB.get("fichas", sheetId);
+        if (!sheet) return;
+        sheet.psychBoxes = Array(8).fill(false);
+        sheet.psychSkull = false;
+        this.markMasterAuditIfNeeded(sheet);
+        await DB.put("fichas", sheet);
+        this.openSheet(sheetId, this.mode, App.sheetReturnTableId);
+      },
+
+      async triggerPsychCollapse(sheetId) {
+        const sheet = await DB.get("fichas", sheetId);
+        if (!sheet) return;
+        sheet.psychSkull = !sheet.psychSkull;
+        this.markMasterAuditIfNeeded(sheet);
+        await DB.put("fichas", sheet);
+        await DiceEngine.rollSystemTable(sheetId, "distortion");
+        this.openSheet(sheetId, this.mode, App.sheetReturnTableId);
+      },
+
+      async toggleDeathSave(sheetId, type, idx) {
+        const sheet = await DB.get("fichas", sheetId);
+        if (!sheet) return;
+        sheet.deathSaves[type][idx] = !sheet.deathSaves[type][idx];
+        this.markMasterAuditIfNeeded(sheet);
+        await DB.put("fichas", sheet);
+        this.openSheet(sheetId, this.mode, App.sheetReturnTableId);
+      },
+
+      async useArmor(sheetId) {
+        const sheet = await DB.get("fichas", sheetId);
+        if (!sheet || !sheet.armor || sheet.armor.durability <= 0) return;
+        sheet.armor.durability -= 1;
+        this.markMasterAuditIfNeeded(sheet);
+        await DB.put("fichas", sheet);
+        UI.toast(`Armadura ativada! Reduziu até ${sheet.armor.rd} de dano.`, "hope");
+        this.openSheet(sheetId, this.mode, App.sheetReturnTableId);
+      },
+
+      async repairArmor(sheetId) {
+        const sheet = await DB.get("fichas", sheetId);
+        if (!sheet || !sheet.armor) return;
+        sheet.armor.durability = sheet.armor.maxDurability;
+        this.markMasterAuditIfNeeded(sheet);
+        await DB.put("fichas", sheet);
+        UI.toast("Durabilidade da armadura restaurada!", "success");
+        this.openSheet(sheetId, this.mode, App.sheetReturnTableId);
+      },
+
+      setAdvantage(val, sheetId) {
+        this.rollAdvantage = val;
+        this.openSheet(sheetId, "play", App.sheetReturnTableId);
+      },
+
+      async openLevelUpModal(sheetId) {
+        const sheet = await DB.get("fichas", sheetId);
+        if (!sheet) return;
+        const nextLevel = sheet.level + 1;
+        const clsPreset = SYSTEM_PRESETS.classes.find(c => c.name.toLowerCase() === sheet.charClass.toLowerCase());
+        const hitDie = clsPreset ? clsPreset.hitDie : 6;
+        const avgHp = Math.ceil(hitDie / 2) + 1;
+        const canGainDestaque = nextLevel <= 3;
+        const canUpgradeAttr = nextLevel % 5 === 0;
+        const canPickSubclass = nextLevel === 5 && !sheet.subclass;
+
+        Modal.open(`
+          <div class="flex items-center justify-between" style="margin-bottom:1rem;">
+            <div>
+              <h3 style="font-size:1.08rem;">Evoluir Personagem — Nível ${sheet.level} → ${nextLevel}</h3>
+              <p class="xs muted">${Utils.escape(sheet.name)} (${Utils.escape(sheet.charClass)})</p>
+            </div>
+            <button class="btn btn-sm" onclick="Modal.close()">Fechar</button>
+          </div>
+
+          <form onsubmit="SheetsUI.confirmLevelUp(event, '${sheet.id}')">
+            <div style="background:var(--bg-subtle); padding:0.8rem; border-radius:var(--radius-sm); border:1px solid var(--border); margin-bottom:0.85rem;">
+              <label>Ganho de Pontos de Vida (Dado da Classe: 1d${hitDie})</label>
+              <div class="flex items-center gap-2">
+                <input id="lvl-hp-gain" type="number" min="1" max="30" value="${avgHp}" style="max-width:110px;" />
+                <button type="button" class="btn btn-sm" onclick="document.getElementById('lvl-hp-gain').value = Utils.rollDie(${hitDie})">
+                  Rolar 1d${hitDie}
+                </button>
+                <span class="xs muted">Média sugerida: +${avgHp} PV</span>
+              </div>
+            </div>
+
+            ${canUpgradeAttr ? `
+              <div style="background:var(--hope-soft); padding:0.8rem; border-radius:var(--radius-sm); margin-bottom:0.85rem;">
+                <label style="color:var(--hope);">Marco de Nível ${nextLevel}: Aumentar 1 Atributo em +1 Passo (até d12)</label>
+                <select id="lvl-attr-up">
+                  <option value="">Manter atributos atuais</option>
+                  ${SYSTEM_PRESETS.attributes.map(a => {
+                    const cur = sheet.attributes[a.key];
+                    const idx = SYSTEM_PRESETS.diceSteps.indexOf(cur);
+                    const nextDie = idx >= 0 && idx < 4 ? SYSTEM_PRESETS.diceSteps[idx + 1] : cur;
+                    return `<option value="${a.key}" ${cur === 'd12' ? 'disabled' : ''}>${a.label}: ${cur} → ${nextDie}</option>`;
+                  }).join("")}
+                </select>
+              </div>
+            ` : ""}
+
+            ${canPickSubclass ? `
+              <div style="margin-bottom:0.85rem;">
+                <label>Marco de Nível 5: Escolher Subclasse / Arquétipo</label>
+                <input id="lvl-subclass" type="text" placeholder="Ex.: Bastião da Proteção, Geômetra, Cronista..." />
+              </div>
+            ` : ""}
+
+            <div style="margin-bottom:0.85rem;">
+              <label>${canGainDestaque ? `Novo Destaque de Nível ${nextLevel} (Recomendado)` : "Novo Destaque / Especialização (opcional)"}</label>
+              <input id="lvl-new-destaque" type="text" placeholder="Ex.: Reflexos de Combate" />
+            </div>
+
+            <div style="margin-bottom:0.85rem;">
+              <label>Nova Habilidade, Técnica ou Magia Aprendida (opcional)</label>
+              <input id="lvl-new-ability" type="text" placeholder="Ex.: Técnica Intermediária / Magia de Nível" />
+            </div>
+
+            <div style="margin-bottom:1rem;">
+              <label>Resumo da Evolução (para histórico)</label>
+              <input id="lvl-summary" type="text" value="Subiu para o Nível ${nextLevel}." required />
+            </div>
+
+            <div class="flex justify-between gap-2">
+              <button type="button" class="btn" onclick="Modal.close()">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Confirmar Evolução</button>
+            </div>
+          </form>
+        `);
+      },
+
+      async confirmLevelUp(e, sheetId) {
+        e.preventDefault();
+        const sheet = await DB.get("fichas", sheetId);
+        if (!sheet) return;
+
+        const nextLevel = sheet.level + 1;
+        const hpGain = Math.max(1, parseInt(document.getElementById("lvl-hp-gain").value || "1", 10));
+        sheet.level = nextLevel;
+        sheet.hpMax += hpGain;
+        sheet.hpCurrent += hpGain;
+
+        const attrEl = document.getElementById("lvl-attr-up");
+        let attrNote = "";
+        if (attrEl && attrEl.value) {
+          const key = attrEl.value;
+          const idx = SYSTEM_PRESETS.diceSteps.indexOf(sheet.attributes[key]);
+          if (idx >= 0 && idx < 4) {
+            sheet.attributes[key] = SYSTEM_PRESETS.diceSteps[idx + 1];
+            attrNote = ` | ${key.toUpperCase()} → ${sheet.attributes[key]}`;
+          }
+        }
+
+        const subEl = document.getElementById("lvl-subclass");
+        if (subEl && subEl.value.trim()) {
+          sheet.subclass = subEl.value.trim();
+        }
+
+        const newDestaque = document.getElementById("lvl-new-destaque").value.trim();
+        if (newDestaque) sheet.destaques.push(newDestaque);
+
+        const newAbility = document.getElementById("lvl-new-ability").value.trim();
+        if (newAbility) sheet.abilities.push(newAbility);
+
+        const customSummary = document.getElementById("lvl-summary").value.trim();
+        sheet.levelHistory = sheet.levelHistory || [];
+        sheet.levelHistory.push({
+          level: nextLevel,
+          date: Date.now(),
+          summary: `${customSummary} (+${hpGain} PV${attrNote}${newDestaque ? ` | Destaque: ${newDestaque}` : ""})`
+        });
+
+        this.markMasterAuditIfNeeded(sheet);
+        await DB.put("fichas", sheet);
+        Modal.close();
+        UI.toast(`${sheet.name} alcançou o Nível ${nextLevel}! (+${hpGain} PV)`, "hope");
+        this.openSheet(sheet.id, "play", App.sheetReturnTableId);
+      }
+    };
+
+    /* ==========================================================================
+       6. MOTOR DE ROLAGEM DE DADOS & REGISTRO NA MESA
+       ========================================================================== */
+    const DiceEngine = {
+      async resolveActiveTableForSheet(sheetId) {
+        if (App.selectedTableId) {
+          const t = await DB.get("mesas", App.selectedTableId);
+          if (t) return t;
+        }
+        const members = await DB.getAll("membrosDeMesa");
+        const m = members.find(x => (x.sheetIds || []).includes(sheetId));
+        return m ? await DB.get("mesas", m.tableId) : null;
+      },
+
+      async rollSystemAttribute(sheetId, attrKey, customLabel = null) {
+        const sheet = await DB.get("fichas", sheetId);
+        if (!sheet) return;
+
+        const attrObj = SYSTEM_PRESETS.attributes.find(a => a.key === attrKey);
+        const dieStr = sheet.attributes[attrKey] || "d6";
+        const sides = parseInt(dieStr.replace("d", ""), 10);
+
+        let bonus = 0;
+        let usedDestaqueNote = "";
+        if (SheetsUI.useDestaque) {
+          if (sheet.hope >= 1) {
+            sheet.hope -= 1;
+            bonus += 2;
+            usedDestaqueNote = " +2 Destaque";
+            SheetsUI.useDestaque = false;
+          } else {
+            UI.toast("Sem Esperança para aplicar Destaque; rolando sem bônus.", "danger");
+            SheetsUI.useDestaque = false;
+          }
+        }
+
+        const adv = SheetsUI.rollAdvantage;
+        let hopeDie = Utils.rollDie(sides);
+        let distDie = Utils.rollDie(sides);
+        let extraDie = adv === 1 ? Utils.rollDie(sides) : null;
+
+        let activeDice = [];
+        if (adv === -1) {
+          // Desvantagem: rola apenas 1 dado
+          distDie = null;
+          activeDice = [hopeDie];
+        } else if (adv === 1 && extraDie !== null) {
+          // Vantagem: rola +1 dado e soma os 2 maiores
+          const sorted = [hopeDie, distDie, extraDie].sort((a, b) => b - a);
+          activeDice = [sorted[0], sorted[1]];
+        } else {
+          activeDice = [hopeDie, distDie];
+        }
+
+        const diceSum = activeDice.reduce((a, b) => a + b, 0);
+        const total = diceSum + bonus;
+        const dt = parseInt(SheetsUI.targetDT, 10);
+        const hasDT = !isNaN(dt) && dt > 0;
+
+        let outcomeBadges = [];
+        let table = await this.resolveActiveTableForSheet(sheetId);
+
+        // Comparação Esperança vs Distorção
+        if (distDie !== null) {
+          if (hopeDie > distDie) {
+            sheet.hope = (sheet.hope || 0) + 1;
+            outcomeBadges.push("+1 Esperança");
+          } else if (distDie > hopeDie) {
+            outcomeBadges.push("+1 Distorção (Mestre)");
+            if (table) {
+              table.distortionPoints = (table.distortionPoints || 0) + 1;
+            }
+          }
+
+          // Empate nos dados
+          if (hopeDie === distDie) {
+            if (hasDT && total >= dt) {
+              outcomeBadges.push("ACERTO CRÍTICO!");
+            } else if (hasDT && total < dt) {
+              outcomeBadges.push("Falha c/ Empate (+1 Distorção & Foco Virou!)");
+              if (table) {
+                table.distortionPoints = (table.distortionPoints || 0) + 1;
+                table.focusHolder = table.focusHolder === "PLAYERS" ? "MASTER" : "PLAYERS";
+              }
+            } else {
+              outcomeBadges.push("Dados Iguais!");
+            }
+          }
+        }
+
+        if (hasDT) {
+          outcomeBadges.unshift(total >= dt ? `Sucesso (DT ${dt})` : `Falha (DT ${dt})`);
+          if (total < dt && table && table.focusHolder === "PLAYERS") {
+            table.focusHolder = "MASTER";
+            outcomeBadges.push("Foco → Mestre");
+          }
+        }
+
+        await DB.put("fichas", sheet);
+        if (table) await DB.put("mesas", table);
+
+        const actionTitle = customLabel || `Teste de ${attrObj.label}`;
+        const formulaDesc = `${adv === 1 ? "3" : adv === -1 ? "1" : "2"}${dieStr}${usedDestaqueNote}`;
+
+        await this.recordRoll({
+          tableId: table ? table.id : null,
+          userId: App.currentUser.id,
+          userName: App.currentUser.username,
+          userAvatar: App.currentUser.avatar,
+          characterName: sheet.name,
+          rollType: "ATTRIBUTE",
+          action: actionTitle,
+          formula: formulaDesc,
+          hopeDie,
+          distDie,
+          extraDie,
+          total,
+          outcomes: outcomeBadges,
+          isSecret: false
+        });
+
+        UI.toast(`${actionTitle}: ${total} ${outcomeBadges.length ? `(${outcomeBadges.join(" • ")})` : ""}`, hopeDie >= (distDie || 0) ? "hope" : "distortion");
+        if (App.currentView === "sheets" && App.selectedSheetId === sheetId) {
+          SheetsUI.openSheet(sheetId, SheetsUI.mode, App.sheetReturnTableId);
+        }
+      },
+
+      async rollCustomFromSheet(sheetId) {
+        const input = document.getElementById("sheet-custom-dice");
+        const raw = input.value.trim();
+        if (!raw) return UI.toast("Digite uma fórmula (ex.: 2d6+3).", "danger");
+        await this.rollFormulaForSheet(sheetId, raw, "Rolagem Customizada");
+      },
+
+      async rollFormulaForSheet(sheetId, formula, actionName = "Rolagem") {
+        const sheet = await DB.get("fichas", sheetId);
+        const parsed = Utils.parseDiceFormula(formula);
+        if (!parsed) return UI.toast("Fórmula inválida. Use formatos como 1d20+4 ou 2d6.", "danger");
+
+        const table = await this.resolveActiveTableForSheet(sheetId);
+        await this.recordRoll({
+          tableId: table ? table.id : null,
+          userId: App.currentUser.id,
+          userName: App.currentUser.username,
+          userAvatar: App.currentUser.avatar,
+          characterName: sheet ? sheet.name : App.currentUser.username,
+          rollType: "CUSTOM",
+          action: actionName,
+          formula: parsed.formula,
+          diceList: parsed.rolls,
+          total: parsed.total,
+          outcomes: [],
+          isSecret: false
+        });
+
+        UI.toast(`${actionName} (${parsed.formula}): ${parsed.total}`, "success");
+      },
+
+      async rollSystemTable(sheetId, tableKind) {
+        const sheet = sheetId ? await DB.get("fichas", sheetId) : null;
+        const table = sheetId ? await this.resolveActiveTableForSheet(sheetId) : (App.selectedTableId ? await DB.get("mesas", App.selectedTableId) : null);
+
+        if (tableKind === "distortion") {
+          const r = Utils.rollDie(4);
+          const entry = SYSTEM_PRESETS.distortionsTable.find(d => d.roll === r);
+          if (sheet) {
+            sheet.distortionLevel = (sheet.distortionLevel || 0) + 1;
+            sheet.distortions = sheet.distortions || [];
+            sheet.distortions.push(`${entry.type}: ${entry.effect}`);
+            await DB.put("fichas", sheet);
+          }
+          await this.recordRoll({
+            tableId: table ? table.id : null,
+            userId: App.currentUser.id,
+            userName: App.currentUser.username,
+            userAvatar: App.currentUser.avatar,
+            characterName: sheet ? sheet.name : App.currentUser.username,
+            rollType: "TABLE",
+            action: `Tabela de Distorções: ${entry.type}`,
+            formula: "1d4",
+            diceList: [r],
+            total: r,
+            outcomes: [entry.effect],
+            isSecret: false
+          });
+          UI.toast(`Distorção (${r} - ${entry.type}): ${entry.effect}`, "distortion");
+        } else {
+          const r = Utils.rollDie(8);
+          const entry = SYSTEM_PRESETS.arcaneBurdensTable.find(b => b.roll === r);
+          if (sheet) {
+            sheet.arcaneBurdens = sheet.arcaneBurdens || [];
+            sheet.arcaneBurdens.push(`${entry.name}: ${entry.effect}`);
+            await DB.put("fichas", sheet);
+          }
+          await this.recordRoll({
+            tableId: table ? table.id : null,
+            userId: App.currentUser.id,
+            userName: App.currentUser.username,
+            userAvatar: App.currentUser.avatar,
+            characterName: sheet ? sheet.name : App.currentUser.username,
+            rollType: "TABLE",
+            action: `Fardo Arcano: ${entry.name}`,
+            formula: "1d8",
+            diceList: [r],
+            total: r,
+            outcomes: [entry.effect],
+            isSecret: false
+          });
+          UI.toast(`Fardo Arcano (${r} - ${entry.name}): ${entry.effect}`, "danger");
+        }
+      },
+
+      async rollFromTablePanel(tableId) {
+        const formula = document.getElementById("tbl-dice-formula").value.trim() || "1d20";
+        const actor = document.getElementById("tbl-roll-actor").value;
+        const secretEl = document.getElementById("tbl-roll-secret");
+        const isSecret = secretEl ? secretEl.checked : false;
+
+        if (actor.startsWith("ATTR:")) {
+          const [, sheetId, attrKey] = actor.split(":");
+          return this.rollSystemAttribute(sheetId, attrKey);
+        }
+
+        const parsed = Utils.parseDiceFormula(formula);
+        if (!parsed) return UI.toast("Fórmula inválida (ex.: 2d6+3).", "danger");
+
+        const sheet = actor.startsWith("SHEET:") ? await DB.get("fichas", actor.split(":")[1]) : null;
+        await this.recordRoll({
+          tableId,
+          userId: App.currentUser.id,
+          userName: App.currentUser.username,
+          userAvatar: App.currentUser.avatar,
+          characterName: sheet ? sheet.name : "Mestre / Mesa",
+          rollType: "CUSTOM",
+          action: isSecret ? "Rolagem Oculta (Mestre)" : "Rolagem Rápida na Mesa",
+          formula: parsed.formula,
+          diceList: parsed.rolls,
+          total: parsed.total,
+          outcomes: [],
+          isSecret
+        });
+
+        UI.toast(`Rolagem ${parsed.formula}: ${parsed.total}`, isSecret ? "distortion" : "success");
+        if (App.currentView === "tables" && App.selectedTableId === tableId) {
+          TablesUI.openTable(tableId);
+        }
+      },
+
+      async recordRoll(payload) {
+        if (!payload.tableId) return;
+        const roll = {
+          id: Utils.uid("rol"),
+          createdAt: Date.now(),
+          ...payload
+        };
+        await DB.put("rolagens", roll);
+      }
+    };
+
+    /* ==========================================================================
+       7. GERENCIAMENTO DE MESAS (MESTRE E JOGADOR)
+       ========================================================================== */
+    const TablesUI = {
+      filterUser: "ALL",
+      filterType: "ALL",
+      filterSearch: "",
+
+      async renderList() {
+        document.getElementById("table-detail-container").classList.add("hidden");
+        const container = document.getElementById("tables-list-container");
+        container.classList.remove("hidden");
+
+        const allTables = await DB.getAll("mesas");
+        const allMembers = await DB.getAll("membrosDeMesa");
+        const myMemberships = allMembers.filter(m => m.userId === App.currentUser.id);
+        const myTables = myMemberships
+          .map(m => ({ table: allTables.find(t => t.id === m.tableId), role: m.role }))
+          .filter(x => x.table);
+
+        container.innerHTML = `
+          <div class="flex items-center justify-between wrap gap-2" style="margin-bottom: 1.15rem;">
+            <div>
+              <h2 style="font-size: 1.15rem; font-weight: 600;">Mesas de RPG</h2>
+              <p class="small muted">Crie uma campanha como Mestre ou entre em uma mesa usando o código de convite.</p>
+            </div>
+            <div class="flex gap-2 wrap">
+              <div class="flex gap-1">
+                <input id="join-code-input" type="text" placeholder="Código (ex.: A7K9P2)" style="width: 165px; text-transform: uppercase;" />
+                <button class="btn" onclick="TablesUI.joinByCode()">Entrar</button>
+              </div>
+              <button class="btn btn-primary" onclick="TablesUI.openCreateModal()">+ Criar Mesa</button>
+            </div>
+          </div>
+
+          ${myTables.length === 0 ? `
+            <div class="card" style="text-align:center; padding: 2.5rem 1rem;">
+              <p class="muted" style="margin-bottom: 0.85rem;">Você ainda não participa de nenhuma mesa.</p>
+              <button class="btn btn-primary" onclick="TablesUI.openCreateModal()">Criar Minha Primeira Mesa</button>
+            </div>
+          ` : `
+            <div class="grid-3">
+              ${myTables.map(({ table, role }) => {
+                const count = allMembers.filter(m => m.tableId === table.id).length;
+                return `
+                  <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:0.85rem;">
+                    <div>
+                      <div class="flex items-center justify-between gap-2" style="margin-bottom:0.45rem;">
+                        <strong style="font-size:1rem;">${Utils.escape(table.name)}</strong>
+                        <span class="badge ${role === 'MESTRE' ? 'badge-distortion' : 'badge-hope'}">${role}</span>
+                      </div>
+                      <p class="small muted" style="margin-bottom:0.65rem;">${Utils.escape(table.description || "Sem descrição.")}</p>
+                      <div class="flex items-center gap-2 wrap">
+                        <span class="badge mono">Código: ${table.inviteCode}</span>
+                        <span class="xs muted">${count} participante(s)</span>
+                      </div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="TablesUI.openTable('${table.id}')">Abrir Painel da Mesa</button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `}
+        `;
+      },
+
+      openCreateModal() {
+        Modal.open(`
+          <div class="flex items-center justify-between" style="margin-bottom:1rem;">
+            <h3 style="font-size:1.05rem;">Criar Nova Mesa</h3>
+            <button class="btn btn-sm" onclick="Modal.close()">Fechar</button>
+          </div>
+          <form onsubmit="TablesUI.handleCreate(event)">
+            <div style="margin-bottom:0.85rem;">
+              <label>Nome da Mesa *</label>
+              <input id="new-tbl-name" type="text" required placeholder="Ex.: Crônicas da Fenda Cinzenta" />
+            </div>
+            <div style="margin-bottom:1rem;">
+              <label>Descrição Curta</label>
+              <textarea id="new-tbl-desc" rows="3" placeholder="Ambientação, dias de sessão ou notas iniciais..."></textarea>
+            </div>
+            <div class="flex justify-between gap-2">
+              <button type="button" class="btn" onclick="Modal.close()">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Criar Mesa (Mestre)</button>
+            </div>
+          </form>
+        `);
+      },
+
+      async handleCreate(e) {
+        e.preventDefault();
+        const table = {
+          id: Utils.uid("tbl"),
+          name: document.getElementById("new-tbl-name").value.trim(),
+          description: document.getElementById("new-tbl-desc").value.trim(),
+          inviteCode: Utils.inviteCode(),
+          masterId: App.currentUser.id,
+          focusHolder: "PLAYERS", // 'PLAYERS' | 'MASTER'
+          distortionPoints: 0,
+          createdAt: Date.now()
+        };
+        await DB.put("mesas", table);
+
+        const membership = {
+          id: Utils.uid("mem"),
+          tableId: table.id,
+          userId: App.currentUser.id,
+          role: "MESTRE",
+          sheetIds: [],
+          joinedAt: Date.now()
+        };
+        await DB.put("membrosDeMesa", membership);
+
+        Modal.close();
+        UI.toast(`Mesa criada! Código: ${table.inviteCode}`, "success");
+        this.openTable(table.id);
+      },
+
+      async joinByCode() {
+        const code = document.getElementById("join-code-input").value.trim().toUpperCase();
+        if (!code) return UI.toast("Informe o código de convite.", "danger");
+
+        const tables = await DB.getAll("mesas");
+        const table = tables.find(t => t.inviteCode === code);
+        if (!table) return UI.toast("Código de mesa inexistente.", "danger");
+
+        const members = await DB.getAll("membrosDeMesa");
+        const already = members.find(m => m.tableId === table.id && m.userId === App.currentUser.id);
+        if (already) {
+          UI.toast("Você já faz parte desta mesa.");
+          return this.openTable(table.id);
+        }
+
+        await DB.put("membrosDeMesa", {
+          id: Utils.uid("mem"),
+          tableId: table.id,
+          userId: App.currentUser.id,
+          role: "JOGADOR",
+          sheetIds: [],
+          joinedAt: Date.now()
+        });
+
+        UI.toast(`Você entrou na mesa "${table.name}" como Jogador!`, "hope");
+        this.openTable(table.id);
+      },
+
+      async openTable(tableId) {
+        App.selectedTableId = tableId;
+        App.updateActiveTableBadge();
+
+        document.getElementById("tables-list-container").classList.add("hidden");
+        const container = document.getElementById("table-detail-container");
+        container.classList.remove("hidden");
+
+        const table = await DB.get("mesas", tableId);
+        if (!table) return this.renderList();
+
+        const allMembers = (await DB.getAll("membrosDeMesa")).filter(m => m.tableId === tableId);
+        const allUsers = await DB.getAll("usuarios");
+        const allSheets = await DB.getAll("fichas");
+        const allRolls = (await DB.getAll("rolagens"))
+          .filter(r => r.tableId === tableId)
+          .sort((a, b) => b.createdAt - a.createdAt);
+
+        const myMembership = allMembers.find(m => m.userId === App.currentUser.id);
+        const isMaster = myMembership?.role === "MESTRE";
+        const mySheets = allSheets.filter(s => s.ownerId === App.currentUser.id);
+
+        // Fichas vinculadas na mesa para rolagem rápida
+        const linkedSheetIds = allMembers.flatMap(m => m.sheetIds || []);
+        const tableSheets = allSheets.filter(s => linkedSheetIds.includes(s.id));
+
+        // Filtrar rolagens
+        const visibleRolls = allRolls.filter(r => {
+          if (r.isSecret && !isMaster) return false;
+          if (this.filterUser !== "ALL" && r.userId !== this.filterUser) return false;
+          if (this.filterType !== "ALL" && r.rollType !== this.filterType) return false;
+          if (this.filterSearch) {
+            const q = this.filterSearch.toLowerCase();
+            const hay = `${r.userName} ${r.characterName} ${r.action} ${r.formula}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        container.innerHTML = `
+          <!-- CABEÇALHO DA MESA & CONTROLE TÁTICO DE FOCO / DISTORÇÃO -->
+          <div class="card" style="margin-bottom: 1rem;">
+            <div class="flex items-center justify-between wrap gap-3">
+              <div class="flex items-center gap-2 wrap">
+                <button class="btn btn-sm" onclick="TablesUI.renderList()">← Mesas</button>
+                <div>
+                  <div class="flex items-center gap-2 wrap">
+                    <h2 style="font-size: 1.18rem; font-weight: 700;">${Utils.escape(table.name)}</h2>
+                    <span class="badge ${isMaster ? 'badge-distortion' : 'badge-hope'}">${myMembership?.role || 'MEMBRO'}</span>
+                    <button class="badge mono" style="cursor:pointer;" onclick="TablesUI.copyInvite('${table.inviteCode}')" title="Clique para copiar código">
+                      Convite: ${table.inviteCode} (Copiar)
+                    </button>
+                  </div>
+                  <p class="small muted">${Utils.escape(table.description || "Sessão ativa")}</p>
+                </div>
+              </div>
+
+              <!-- CONTROLE DE FOCO E DISTORÇÃO DO MESTRE -->
+              <div class="flex items-center gap-2 wrap">
+                <div style="background:var(--bg-subtle); padding:0.45rem 0.7rem; border-radius:var(--radius-sm); border:1px solid var(--border);" class="flex items-center gap-2">
+                  <span class="xs muted" style="font-weight:600;">POSSE DO FOCO:</span>
+                  <span class="badge ${table.focusHolder === 'PLAYERS' ? 'badge-hope' : 'badge-distortion'}">
+                    ${table.focusHolder === 'PLAYERS' ? 'Grupo (Jogadores)' : 'Mestre / Inimigos'}
+                  </span>
+                  <button class="btn btn-sm" onclick="TablesUI.toggleFocus('${table.id}')">Virar Foco</button>
+                </div>
+
+                <div style="background:var(--bg-subtle); padding:0.45rem 0.7rem; border-radius:var(--radius-sm); border:1px solid var(--border);" class="flex items-center gap-2">
+                  <span class="xs muted" style="font-weight:600;">DISTORÇÃO (MESTRE):</span>
+                  <strong class="mono" style="color:var(--distortion); font-size:1rem;">${table.distortionPoints || 0}</strong>
+                  ${isMaster ? `
+                    <button class="stepper-btn" onclick="TablesUI.adjustTableDistortion('${table.id}', -1)">-1</button>
+                    <button class="stepper-btn" onclick="TablesUI.adjustTableDistortion('${table.id}', 1)">+1</button>
+                  ` : ""}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-workspace">
+            <!-- COLUNA ESQUERDA: PARTICIPANTES & FICHAS VINCULADAS -->
+            <div style="display:flex; flex-direction:column; gap:1rem;">
+              <div class="card">
+                <div class="flex items-center justify-between wrap gap-2" style="margin-bottom: 0.85rem;">
+                  <h3 style="font-size: 0.98rem;">Participantes & Fichas na Mesa</h3>
+                  ${mySheets.length > 0 ? `
+                    <div class="flex items-center gap-1">
+                      <select id="link-sheet-select" style="width:auto; padding:0.35rem 0.6rem; font-size:0.8rem;">
+                        ${mySheets.map(s => `<option value="${s.id}">${Utils.escape(s.name)} (Nv ${s.level})</option>`).join("")}
+                      </select>
+                      <button class="btn btn-sm btn-primary" onclick="TablesUI.linkMySheet('${table.id}')">Vincular Ficha</button>
+                    </div>
+                  ` : `<button class="btn btn-sm" onclick="App.navigate('sheets'); SheetsUI.openCreateModal()">Criar Ficha</button>`}
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                  ${allMembers.map(member => {
+                    const user = allUsers.find(u => u.id === member.userId) || { username: "Usuário", avatar: null };
+                    const memberSheets = (member.sheetIds || [])
+                      .map(sid => allSheets.find(s => s.id === sid))
+                      .filter(Boolean);
+
+                    return `
+                      <div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:var(--radius-md); padding:0.8rem;">
+                        <div class="flex items-center justify-between gap-2" style="margin-bottom:${memberSheets.length ? '0.65rem' : '0'};">
+                          <div class="flex items-center gap-2">
+                            ${Utils.avatarHTML(user.avatar, user.username)}
+                            <div>
+                              <div class="flex items-center gap-1">
+                                <span class="online-dot" title="Ativo"></span>
+                                <strong class="small">${Utils.escape(user.username)}</strong>
+                                <span class="badge xs ${member.role === 'MESTRE' ? 'badge-distortion' : 'badge-hope'}">${member.role}</span>
+                              </div>
+                            </div>
+                          </div>
+                          ${isMaster && member.userId !== App.currentUser.id ? `
+                            <button class="btn btn-sm btn-danger" onclick="TablesUI.removeMember('${table.id}', '${member.id}')">Remover</button>
+                          ` : ""}
+                        </div>
+
+                        ${memberSheets.length > 0 ? `
+                          <div style="display:flex; flex-direction:column; gap:0.45rem; padding-left:0.4rem; border-left:2px solid var(--border-strong);">
+                            ${memberSheets.map(sh => {
+                              const canEdit = isMaster || sh.ownerId === App.currentUser.id;
+                              return `
+                                <div class="item-row" style="background:var(--bg-surface);">
+                                  <div>
+                                    <div class="flex items-center gap-2 wrap">
+                                      <strong class="small">${Utils.escape(sh.name)}</strong>
+                                      <span class="badge xs mono">Nv ${sh.level}</span>
+                                      <span class="badge xs badge-danger mono">PV ${sh.hpCurrent}/${sh.hpMax}</span>
+                                      <span class="badge xs badge-hope mono">Esp ${sh.hope}</span>
+                                      <span class="xs muted">Psi ${sh.psychBoxes.filter(Boolean).length}/8</span>
+                                    </div>
+                                    <p class="xs muted">${Utils.escape(sh.race)} • ${Utils.escape(sh.charClass)}</p>
+                                  </div>
+                                  <div class="flex items-center gap-1 wrap">
+                                    ${canEdit ? `
+                                      <button class="btn btn-sm btn-primary" onclick="SheetsUI.openSheet('${sh.id}', 'play', '${table.id}')">
+                                        ${isMaster && sh.ownerId !== App.currentUser.id ? "Gerenciar / Editar" : "Abrir Ficha"}
+                                      </button>
+                                    ` : ""}
+                                    ${(sh.ownerId === App.currentUser.id || isMaster) ? `
+                                      <button class="btn btn-sm" onclick="TablesUI.unlinkSheet('${table.id}', '${member.id}', '${sh.id}')" title="Desvincular da mesa">✕</button>
+                                    ` : ""}
+                                  </div>
+                                </div>
+                              `;
+                            }).join("")}
+                          </div>
+                        ` : `<p class="xs muted">Nenhuma ficha vinculada ainda.</p>`}
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            </div>
+
+            <!-- COLUNA DIREITA: ROLADOR RÁPIDO & HISTÓRICO DE ROLAGENS -->
+            <div class="card">
+              <h3 style="font-size: 0.98rem; margin-bottom: 0.7rem;">Rolagem & Histórico em Tempo Real</h3>
+
+              <!-- PAINEL DE ROLAGEM NA MESA -->
+              <div style="background:var(--bg-subtle); padding:0.75rem; border-radius:var(--radius-sm); border:1px solid var(--border); margin-bottom:0.85rem;">
+                <div class="grid-2" style="margin-bottom:0.5rem;">
+                  <div>
+                    <label class="xs">Ficha / Ação Rápida</label>
+                    <select id="tbl-roll-actor">
+                      <option value="USER">${Utils.escape(App.currentUser.username)} (${isMaster ? 'Mestre' : 'Jogador'})</option>
+                      ${tableSheets.filter(s => isMaster || s.ownerId === App.currentUser.id).map(s => `
+                        <optgroup label="${Utils.escape(s.name)}">
+                          <option value="SHEET:${s.id}">${Utils.escape(s.name)} (Fórmula Livre)</option>
+                          <option value="ATTR:${s.id}:fisico">${Utils.escape(s.name)} — Físico (2${s.attributes.fisico})</option>
+                          <option value="ATTR:${s.id}:arcanum">${Utils.escape(s.name)} — Arcanum (2${s.attributes.arcanum})</option>
+                          <option value="ATTR:${s.id}:emocional">${Utils.escape(s.name)} — Emocional (2${s.attributes.emocional})</option>
+                          <option value="ATTR:${s.id}:carisma">${Utils.escape(s.name)} — Carisma (2${s.attributes.carisma})</option>
+                        </optgroup>
+                      `).join("")}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="xs">Fórmula Livre</label>
+                    <div class="flex gap-1">
+                      <input id="tbl-dice-formula" type="text" value="1d20" placeholder="2d6+3" />
+                      <button class="btn btn-primary btn-sm" onclick="DiceEngine.rollFromTablePanel('${table.id}')">Rolar</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between wrap gap-2">
+                  <div class="flex gap-1">
+                    <button class="btn btn-sm btn-distortion" onclick="DiceEngine.rollSystemTable(null, 'distortion')">1d4 Distorção</button>
+                    <button class="btn btn-sm btn-distortion" onclick="DiceEngine.rollSystemTable(null, 'burden')">1d8 Fardo</button>
+                  </div>
+                  ${isMaster ? `
+                    <label class="flex items-center gap-1 xs" style="margin:0; cursor:pointer; color:var(--distortion);">
+                      <input id="tbl-roll-secret" type="checkbox" style="width:auto;" />
+                      Rolagem Oculta (Só Mestre)
+                    </label>
+                  ` : ""}
+                </div>
+              </div>
+
+              <!-- FILTROS DO HISTÓRICO -->
+              <div class="grid-3" style="margin-bottom:0.75rem;">
+                <select onchange="TablesUI.filterUser = this.value; TablesUI.openTable('${table.id}')">
+                  <option value="ALL">Todos Jogadores</option>
+                  ${allMembers.map(m => {
+                    const u = allUsers.find(x => x.id === m.userId);
+                    return u ? `<option value="${u.id}" ${this.filterUser === u.id ? 'selected' : ''}>${Utils.escape(u.username)}</option>` : "";
+                  }).join("")}
+                </select>
+                <select onchange="TablesUI.filterType = this.value; TablesUI.openTable('${table.id}')">
+                  <option value="ALL" ${this.filterType === 'ALL' ? 'selected' : ''}>Todos Tipos</option>
+                  <option value="ATTRIBUTE" ${this.filterType === 'ATTRIBUTE' ? 'selected' : ''}>Testes (Esp/Dist)</option>
+                  <option value="CUSTOM" ${this.filterType === 'CUSTOM' ? 'selected' : ''}>Dano / Livre</option>
+                  <option value="TABLE" ${this.filterType === 'TABLE' ? 'selected' : ''}>Distorção / Fardos</option>
+                </select>
+                <input type="text" placeholder="Buscar ação..." value="${Utils.escape(this.filterSearch)}" oninput="TablesUI.filterSearch = this.value; TablesUI.openTable('${table.id}')" />
+              </div>
+
+              <!-- FEED DE ROLAGENS -->
+              <div class="roll-feed">
+                ${visibleRolls.length === 0 ? `
+                  <p class="small muted" style="text-align:center; padding:1.5rem 0;">Nenhuma rolagem registrada ainda.</p>
+                ` : visibleRolls.map(r => `
+                  <div class="roll-entry ${r.isSecret ? 'secret' : ''}">
+                    <div class="flex items-center justify-between gap-2" style="margin-bottom:0.35rem;">
+                      <div class="flex items-center gap-2">
+                        ${Utils.avatarHTML(r.userAvatar, r.userName, "avatar-sm")}
+                        <div>
+                          <strong class="small">${Utils.escape(r.userName)}</strong>
+                          <span class="xs muted">(${Utils.escape(r.characterName)})</span>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1">
+                        ${r.isSecret ? `<span class="badge badge-distortion xs">OCULTA</span>` : ""}
+                        <span class="xs muted mono">${Utils.formatTime(r.createdAt)}</span>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between wrap gap-2">
+                      <div>
+                        <span class="small" style="font-weight:500;">${Utils.escape(r.action)}</span>
+                        <span class="xs muted mono">[${Utils.escape(r.formula)}]</span>
+                        <div class="flex items-center gap-1 wrap" style="margin-top:0.3rem;">
+                          ${r.hopeDie !== undefined ? `<span class="die-pill hope" title="Dado de Esperança">Esp: ${r.hopeDie}</span>` : ""}
+                          ${r.distDie !== null && r.distDie !== undefined ? `<span class="die-pill distortion" title="Dado de Distorção">Dist: ${r.distDie}</span>` : ""}
+                          ${r.extraDie !== null && r.extraDie !== undefined ? `<span class="die-pill" title="Dado Extra (Vantagem)">Extra: ${r.extraDie}</span>` : ""}
+                          ${(r.diceList || []).map(d => `<span class="die-pill">${d}</span>`).join("")}
+                        </div>
+                      </div>
+                      <div style="text-align:right;">
+                        <span class="mono" style="font-size:1.25rem; font-weight:700;">${r.total}</span>
+                      </div>
+                    </div>
+
+                    ${(r.outcomes || []).length > 0 ? `
+                      <div class="flex gap-1 wrap" style="margin-top:0.4rem;">
+                        ${r.outcomes.map(o => `<span class="badge xs ${o.includes('Distorção') || o.includes('Falha') ? 'badge-distortion' : 'badge-hope'}">${Utils.escape(o)}</span>`).join("")}
+                      </div>
+                    ` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      copyInvite(code) {
+        navigator.clipboard?.writeText(code);
+        UI.toast(`Código ${code} copiado!`, "success");
+      },
+
+      async toggleFocus(tableId) {
+        const table = await DB.get("mesas", tableId);
+        if (!table) return;
+        table.focusHolder = table.focusHolder === "PLAYERS" ? "MASTER" : "PLAYERS";
+        await DB.put("mesas", table);
+        this.openTable(tableId);
+      },
+
+      async adjustTableDistortion(tableId, delta) {
+        const table = await DB.get("mesas", tableId);
+        if (!table) return;
+        table.distortionPoints = Math.max(0, (table.distortionPoints || 0) + delta);
+        await DB.put("mesas", table);
+        this.openTable(tableId);
+      },
+
+      async linkMySheet(tableId) {
+        const sheetId = document.getElementById("link-sheet-select").value;
+        if (!sheetId) return;
+        const members = await DB.getAll("membrosDeMesa");
+        const myMem = members.find(m => m.tableId === tableId && m.userId === App.currentUser.id);
+        if (!myMem) return;
+        myMem.sheetIds = Array.from(new Set([...(myMem.sheetIds || []), sheetId]));
+        await DB.put("membrosDeMesa", myMem);
+        UI.toast("Ficha vinculada à mesa!", "success");
+        this.openTable(tableId);
+      },
+
+      async unlinkSheet(tableId, memberId, sheetId) {
+        const mem = await DB.get("membrosDeMesa", memberId);
+        if (!mem) return;
+        mem.sheetIds = (mem.sheetIds || []).filter(id => id !== sheetId);
+        await DB.put("membrosDeMesa", mem);
+        UI.toast("Ficha desvinculada.");
+        this.openTable(tableId);
+      },
+
+      async removeMember(tableId, memberId) {
+        if (!confirm("Remover este participante da mesa?")) return;
+        await DB.remove("membrosDeMesa", memberId);
+        UI.toast("Participante removido.");
+        this.openTable(tableId);
+      }
+    };
+
+    /* ==========================================================================
+       8. BACKUP & RESTAURAÇÃO JSON
+       ========================================================================== */
+    const Backup = {
+      async exportAll() {
+        const dump = {
+          exportedAt: new Date().toISOString(),
+          usuarios: await DB.getAll("usuarios"),
+          fichas: await DB.getAll("fichas"),
+          mesas: await DB.getAll("mesas"),
+          membrosDeMesa: await DB.getAll("membrosDeMesa"),
+          rolagens: await DB.getAll("rolagens")
+        };
+        const blob = new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `aetheris-backup-${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        UI.toast("Backup JSON exportado!", "success");
+      },
+
+      async importAll(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          const stores = ["usuarios", "fichas", "mesas", "membrosDeMesa", "rolagens"];
+          for (const s of stores) {
+            if (Array.isArray(data[s])) {
+              for (const item of data[s]) await DB.put(s, item, true);
+            }
+          }
+          UI.toast("Dados restaurados com sucesso!", "success");
+          await App.refreshActiveViews();
+        } catch {
+          UI.toast("Arquivo de backup inválido.", "danger");
+        }
+      }
+    };
+
+    /* ==========================================================================
+       9. CONTROLADOR PRINCIPAL DA APLICAÇÃO
+       ========================================================================== */
+    const App = {
+      currentUser: null,
+      currentView: "sheets",
+      selectedSheetId: null,
+      selectedTableId: null,
+      sheetReturnTableId: null,
+
+      async boot() {
+        UI.initTheme();
+        await DB.init();
+        const savedUid = localStorage.getItem("aetheris_session_uid");
+        if (savedUid) {
+          try {
+            const user = await DB.get("usuarios", savedUid);
+            if (user) return this.loginUser(user);
+          } catch (err) {
+            console.warn("Sessão anterior não carregada (verifique firebaseConfig):", err);
+          }
+        }
+      },
+
+      async loginUser(user) {
+        this.currentUser = user;
+        localStorage.setItem("aetheris_session_uid", user.id);
+        document.getElementById("auth-screen").classList.add("hidden");
+        document.getElementById("app-shell").classList.remove("hidden");
+        this.renderHeader();
+        this.navigate("sheets");
+      },
+
+      renderHeader() {
+        const u = this.currentUser;
+        document.getElementById("header-username").textContent = u.username;
+        document.getElementById("header-avatar").outerHTML =
+          Utils.avatarHTML(u.avatar, u.username, "avatar-sm").replace('class="avatar', 'id="header-avatar" class="avatar');
+      },
+
+      async updateActiveTableBadge() {
+        const badge = document.getElementById("active-table-indicator");
+        if (!this.selectedTableId) {
+          badge.classList.add("hidden");
+          return;
+        }
+        const t = await DB.get("mesas", this.selectedTableId);
+        if (t) {
+          badge.textContent = `Mesa Ativa: ${t.name}`;
+          badge.classList.remove("hidden");
+        }
+      },
+
+      navigate(view, resetDetail = true) {
+        this.currentView = view;
+        document.getElementById("nav-sheets").classList.toggle("active", view === "sheets");
+        document.getElementById("nav-tables").classList.toggle("active", view === "tables");
+        document.getElementById("view-sheets").classList.toggle("hidden", view !== "sheets");
+        document.getElementById("view-tables").classList.toggle("hidden", view !== "tables");
+
+        if (view === "sheets") {
+          if (resetDetail) {
+            this.selectedSheetId = null;
+            this.sheetReturnTableId = null;
+            SheetsUI.renderList();
+          }
+        } else if (view === "tables") {
+          if (resetDetail) {
+            this.selectedTableId = null;
+            TablesUI.renderList();
+          }
+        }
+      },
+
+      async refreshActiveViews() {
+        if (this.currentView === "sheets") {
+          if (this.selectedSheetId && SheetsUI.mode === "play") {
+            await SheetsUI.openSheet(this.selectedSheetId, "play", this.sheetReturnTableId);
+          } else if (!this.selectedSheetId) {
+            await SheetsUI.renderList();
+          }
+        } else if (this.currentView === "tables") {
+          if (this.selectedTableId) {
+            await TablesUI.openTable(this.selectedTableId);
+          } else {
+            await TablesUI.renderList();
+          }
+        }
+      }
+    };
+
+    window.addEventListener("DOMContentLoaded", () => App.boot());
+  </script>
+</body>
+</html>
